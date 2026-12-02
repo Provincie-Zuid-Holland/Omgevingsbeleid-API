@@ -52,6 +52,7 @@ api:
             path: /relations/{lineage_id}
             allowed_object_types_relations:
               - maatregel
+              - beleidsuitwerking
     - prefix: /gebiedsprogrammas/static/{lineage_id}
       endpoints:
         - resolver: get_object_static
@@ -244,6 +245,7 @@ models:
       - user_short
       - hierarchy_statics
       - maatregel_minimal
+      - beleidsuitwerking_minimal
     services:
       next_object_version:
         to_field: Next_Version
@@ -261,6 +263,11 @@ models:
             object_id: maatregel
             to_field: "Maatregelen"
             model_id: maatregel_minimal
+            wrapped_with_relation_data: true
+          - object_type: beleidsuitwerking
+            object_id: beleidsuitwerking
+            to_field: "Beleidsuitwerkingen"
+            model_id: beleidsuitwerking_minimal
             wrapped_with_relation_data: true
       foreign_keys_extender:
         fields_map:

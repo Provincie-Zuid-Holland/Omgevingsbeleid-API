@@ -75,7 +75,7 @@ validate_rules:
         - beleidsdoel
         - beleidskeuze
         - maatregel
-        - beleidsuitwerking 
+        - beleidsuitwerking
         - verplicht_programma
     newest_input_geo_onderverdeling_used:
       object_type: gebied
