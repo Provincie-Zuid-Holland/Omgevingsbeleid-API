@@ -286,7 +286,6 @@ models:
       title:
       description:
       documents:
-      role:
       roles:
       effect:
       hierarchy_code:
@@ -394,7 +393,6 @@ models:
               max_width: 1500
               max_height: 2500
               max_kb: 800
-      role: # role is deprecated, but we need to be able to make the field empty
       roles:
         validators:
           - id: allowed_values_list

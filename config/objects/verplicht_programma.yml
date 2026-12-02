@@ -270,6 +270,7 @@ models:
           - object_type: beleidsuitwerking
             object_id: beleidsuitwerking
             to_field: "Beleidsuitwerkingen"
+            model_id: beleidsuitwerking_minimal
             wrapped_with_relation_data: true
       foreign_keys_extender:
         fields_map:
