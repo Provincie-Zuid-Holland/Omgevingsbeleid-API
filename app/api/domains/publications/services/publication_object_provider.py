@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.domains.publications.repository.publication_object_repository import (
+from app.api.domains.publications.repositories.publication_object_repository import (
     PUBLICATION_BASE_FIELDS,
     PublicationObjectRepository,
 )

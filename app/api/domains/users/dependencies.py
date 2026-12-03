@@ -9,9 +9,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.api_container import ApiContainer
 from app.api.dependencies import depends_db_session
+from app.api.domains.users.repositories.user_repository import UserRepository
 from app.api.domains.users.services.security import Security
 from app.api.domains.users.types import TokenPayload
-from app.api.domains.users.user_repository import UserRepository
 from app.api.services.permission_service import PermissionService
 from app.core.tables.users import UsersTable
 

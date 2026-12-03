@@ -8,7 +8,7 @@ from app.api.domains.modules.services.validate_module import (
     ValidateModuleError,
     ValidateModuleRequest,
 )
-from app.api.domains.publications.repository import PublicationObjectRepository
+from app.api.domains.publications.repositories import PublicationObjectRepository
 from app.core.services import MainConfig
 from app.core.tables.modules import ModuleObjectsTable
 

@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.api_container import ApiContainer
 from app.api.dependencies import depends_db_session
 from app.api.domains.publications.dependencies import depends_publication_announcement_package
-from app.api.domains.publications.repository.publication_announcement_report_repository import (
+from app.api.domains.publications.repositories.publication_announcement_report_repository import (
     PublicationAnnouncementReportRepository,
 )
 from app.api.domains.publications.types.enums import PackageType, PublicationVersionStatus, ReportStatusType

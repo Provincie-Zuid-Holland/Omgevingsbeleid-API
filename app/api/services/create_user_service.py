@@ -3,8 +3,8 @@ import uuid
 import validators
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.domains.users.repositories.user_repository import UserRepository
 from app.api.domains.users.services.security import Security
-from app.api.domains.users.user_repository import UserRepository
 from app.core.tables.users import UsersTable
 
 

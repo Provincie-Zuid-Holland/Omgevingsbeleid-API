@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.api_container import ApiContainer
 from app.api.dependencies import depends_db_session
 from app.api.domains.publications.dependencies import depends_publication_version
-from app.api.domains.publications.repository import PublicationVersionAttachmentRepository
+from app.api.domains.publications.repositories import PublicationVersionAttachmentRepository
 from app.api.domains.publications.types.models import AttachmentShort
 from app.api.domains.users.dependencies import depends_current_user_with_permission_curried
 from app.api.permissions import Permissions

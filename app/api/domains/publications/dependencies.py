@@ -7,26 +7,28 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.api_container import ApiContainer
 from app.api.dependencies import depends_db_session
-from app.api.domains.publications.repository.publication_act_package_repository import PublicationActPackageRepository
-from app.api.domains.publications.repository.publication_act_report_repository import PublicationActReportRepository
-from app.api.domains.publications.repository.publication_act_repository import PublicationActRepository
-from app.api.domains.publications.repository.publication_announcement_package_repository import (
+from app.api.domains.publications.repositories.publication_act_package_repository import PublicationActPackageRepository
+from app.api.domains.publications.repositories.publication_act_report_repository import PublicationActReportRepository
+from app.api.domains.publications.repositories.publication_act_repository import PublicationActRepository
+from app.api.domains.publications.repositories.publication_announcement_package_repository import (
     PublicationAnnouncementPackageRepository,
 )
-from app.api.domains.publications.repository.publication_announcement_report_repository import (
+from app.api.domains.publications.repositories.publication_announcement_report_repository import (
     PublicationAnnouncementReportRepository,
 )
-from app.api.domains.publications.repository.publication_announcement_repository import (
+from app.api.domains.publications.repositories.publication_announcement_repository import (
     PublicationAnnouncementRepository,
 )
-from app.api.domains.publications.repository.publication_environment_repository import PublicationEnvironmentRepository
-from app.api.domains.publications.repository.publication_repository import PublicationRepository
-from app.api.domains.publications.repository.publication_template_repository import PublicationTemplateRepository
-from app.api.domains.publications.repository.publication_version_attachment_repository import (
+from app.api.domains.publications.repositories.publication_environment_repository import (
+    PublicationEnvironmentRepository,
+)
+from app.api.domains.publications.repositories.publication_repository import PublicationRepository
+from app.api.domains.publications.repositories.publication_template_repository import PublicationTemplateRepository
+from app.api.domains.publications.repositories.publication_version_attachment_repository import (
     PublicationVersionAttachmentRepository,
 )
-from app.api.domains.publications.repository.publication_version_repository import PublicationVersionRepository
-from app.api.domains.publications.repository.publication_zip_repository import PublicationZipRepository
+from app.api.domains.publications.repositories.publication_version_repository import PublicationVersionRepository
+from app.api.domains.publications.repositories.publication_zip_repository import PublicationZipRepository
 from app.core.tables.publications import (
     PublicationActPackageReportTable,
     PublicationActPackageTable,

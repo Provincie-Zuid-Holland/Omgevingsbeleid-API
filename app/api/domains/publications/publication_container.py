@@ -1,13 +1,12 @@
 from dependency_injector import containers, providers
 
-import app.api.domains.publications.repository as repositories
 import app.api.domains.publications.services.act_package as act_package_services
 import app.api.domains.publications.services.announcement_package as announcement_package_services
 import app.api.domains.publications.services.assets as assets_services
 import app.api.domains.publications.services.assets as publication_asset_services
 import app.api.domains.publications.services.state as state_services
 import app.api.domains.publications.services.state.versions as state_versions
-from app.api.domains.publications import services
+from app.api.domains.publications import repositories, services
 from app.api.domains.publications.services.validate_publication import (
     AreaDesignationRefCheckRule,
     AttachmentInBillReferenceRule,

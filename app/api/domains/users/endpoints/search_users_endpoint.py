@@ -7,8 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.api_container import ApiContainer
 from app.api.dependencies import depends_db_session, depends_optional_sorted_pagination
 from app.api.domains.users.dependencies import depends_current_user
+from app.api.domains.users.repositories.user_repository import UserRepository
 from app.api.domains.users.types import User
-from app.api.domains.users.user_repository import UserRepository
 from app.api.endpoint import BaseEndpointContext
 from app.api.utils.pagination import OptionalSortedPagination, OrderConfig, PagedResponse, Sort, SortedPagination
 from app.core.tables.users import UsersTable

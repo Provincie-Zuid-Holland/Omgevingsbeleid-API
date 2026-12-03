@@ -4,8 +4,8 @@ import dso.models as dso_models
 from bs4 import BeautifulSoup
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.domains.publications.repository.publication_aoj_repository import PublicationAOJRepository
-from app.api.domains.publications.repository.publication_version_attachment_repository import (
+from app.api.domains.publications.repositories.publication_aoj_repository import PublicationAOJRepository
+from app.api.domains.publications.repositories.publication_version_attachment_repository import (
     PublicationVersionAttachmentRepository,
 )
 from app.api.domains.publications.services.act_package.documents_provider import PublicationDocumentsProvider

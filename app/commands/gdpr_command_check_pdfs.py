@@ -14,7 +14,7 @@ from app.api.domains.objects.repositories import ObjectRepository
 from app.api.domains.others.repositories import StorageFileRepository
 from app.api.domains.others.services import PdfMetaService
 from app.api.domains.others.services.pdf_meta_service import PdfMetaReport
-from app.api.domains.publications.repository import PublicationStorageFileRepository
+from app.api.domains.publications.repositories import PublicationStorageFileRepository
 from app.commands.async_runner import run_with_session
 from app.commands.gdpr_commands import (
     FilterStrategy,

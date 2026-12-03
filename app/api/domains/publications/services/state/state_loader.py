@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.domains.publications.repository.publication_environment_repository import (
+from app.api.domains.publications.repositories.publication_environment_repository import (
     PublicationEnvironmentRepository,
 )
 from app.api.domains.publications.services.state.state_version_factory import StateVersionFactory

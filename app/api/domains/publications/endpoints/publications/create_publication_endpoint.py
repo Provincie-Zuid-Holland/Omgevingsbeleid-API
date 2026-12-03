@@ -10,9 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.api_container import ApiContainer
 from app.api.dependencies import depends_db_session
 from app.api.domains.modules.repositories.module_repository import ModuleRepository
-from app.api.domains.publications.repository.publication_act_repository import PublicationActRepository
-from app.api.domains.publications.repository.publication_environment_repository import PublicationEnvironmentRepository
-from app.api.domains.publications.repository.publication_template_repository import PublicationTemplateRepository
+from app.api.domains.publications.repositories.publication_act_repository import PublicationActRepository
+from app.api.domains.publications.repositories.publication_environment_repository import (
+    PublicationEnvironmentRepository,
+)
+from app.api.domains.publications.repositories.publication_template_repository import PublicationTemplateRepository
 from app.api.domains.publications.types.enums import DocumentType, ProcedureType
 from app.api.domains.users.dependencies import depends_current_user_with_permission_curried
 from app.api.permissions import Permissions

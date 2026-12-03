@@ -8,7 +8,7 @@ from app.api.base_repository import BaseRepository
 from app.api.domains.modules import ModuleObjectRepository
 from app.api.domains.objects.repositories import ObjectRepository
 from app.api.domains.others.repositories import StorageFileRepository
-from app.api.domains.publications.repository import PublicationStorageFileRepository
+from app.api.domains.publications.repositories import PublicationStorageFileRepository
 from app.core.tables.modules import ModuleObjectsTable
 from app.core.tables.objects import ObjectsTable
 from app.core.tables.others import AssetsTable, StorageFileTable
