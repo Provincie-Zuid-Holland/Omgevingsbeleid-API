@@ -249,6 +249,16 @@ api:
           resolver_data:
             path: /{act_id}
         - resolver: list_publication_acts
+    - prefix: /publication-environments
+      endpoints:
+        - resolver: create_publication_environment
+        - resolver: edit_publication_environment
+          resolver_data:
+            path: /{environment_id}
+        - resolver: detail_publication_environment
+          resolver_data:
+            path: /{environment_id}
+        - resolver: list_publication_environments
     - prefix: /publication-templates
       endpoints:
         - resolver: create_publication_template
@@ -277,6 +287,17 @@ api:
                 - publication_type
                 - document_type
                 - module_title
+    - prefix: /input-geo/werkingsgebieden
+      endpoints:
+        - resolver: input_geo_latest_werkingsgebieden
+          resolver_data:
+            path: /latest
+        - resolver: input_geo_werkingsgebieden_history
+          resolver_data:
+            path: /history
+        - resolver: input_geo_werkingsgebieden_detail
+          resolver_data:
+            path: /detail/{input_geo_werkingsgebied_uuid}
 
 columns:
   # Titel

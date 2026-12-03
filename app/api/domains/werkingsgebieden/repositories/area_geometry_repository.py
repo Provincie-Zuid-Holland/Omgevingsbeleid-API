@@ -2,7 +2,7 @@ import uuid
 from abc import ABCMeta, abstractmethod
 from datetime import datetime
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.domains.werkingsgebieden.repositories.area_repository import AreaRepository
@@ -55,12 +55,15 @@ class AreaGeometryRepository(AreaRepository, metaclass=ABCMeta):
         created_by_id: uuid.UUID,
         onderverdeling: InputGeoOnderverdelingenTable,
     ):
+        gml: str = await session.scalar(
+            select(InputGeoOnderverdelingenTable.gml).where(InputGeoOnderverdelingenTable.id == onderverdeling.id)
+        )
         area = AreasTable(
             id=idx,
             created_date=created_date,
             created_by_id=created_by_id,
             shape=None,
-            gml=onderverdeling.gml,
+            gml=gml,
             source_uuid=onderverdeling.id,
             source_title=onderverdeling.title,
             source_symbol=onderverdeling.symbol,

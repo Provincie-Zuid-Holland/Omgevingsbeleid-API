@@ -37,6 +37,7 @@ class PublicationTemplate(BaseModel):
 class PublicationEnvironment(BaseModel):
     id: UUID
     title: str
+    code: str | None
     description: str
     province_id: str
     authority_id: str

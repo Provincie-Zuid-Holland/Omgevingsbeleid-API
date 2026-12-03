@@ -11,7 +11,7 @@ class AreaBasic(BaseModel):
     id: uuid.UUID
     created_date: datetime
     created_by_id: uuid.UUID
-    source_id: uuid.UUID
+    source_uuid: uuid.UUID
     source_title: str
     source_created_date: datetime
 

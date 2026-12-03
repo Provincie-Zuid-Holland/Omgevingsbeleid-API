@@ -20,7 +20,6 @@ async def health_check(
     health_info = {
         "status": "healthy",
         "database": "ok",
-        "version": "11",
         "build": str(build_datetime),
         "lt": str(lifetime),
     }

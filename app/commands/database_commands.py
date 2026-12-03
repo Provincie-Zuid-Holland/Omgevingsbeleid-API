@@ -66,8 +66,10 @@ def _drop_all(connection: Connection) -> None:
 @click.command()
 @inject
 def load_fixtures(
+    db_password: Annotated[str, Provide[ApiContainer.config.DB_PASS]],
     db_session_factory: Annotated[AsyncSessionFactoryType, Provide[ApiContainer.db_session_factory]],
 ):
+    _guard_non_dev_environment(db_password)
     click.echo("Loading fixtures")
 
     try:

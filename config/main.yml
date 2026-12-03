@@ -602,57 +602,41 @@ columns:
   title:
     name: title
     type: str
-    serializers: []
-    deserializers: ["str"]
     nullable: true
   # Filename
   filename:
     name: filename
     type: str
-    serializers: []
-    deserializers: ["str"]
     nullable: true
   # Omschrijving
   description:
     name: description
     type: str
-    serializers: []
-    deserializers: ["str"]
     nullable: true
   # Document references
   documents:
     name: documents
     type: json
-    serializers: []
-    deserializers: []
     nullable: true
   # Onderverdeling references @deprecated
   onderverdelingen:
     name: onderverdelingen
     type: json
-    serializers: []
-    deserializers: []
     nullable: true
   # Gebieden references
   gebieden:
     name: gebieden
     type: json
-    serializers: []
-    deserializers: []
     nullable: true
   # Target codes (gebied, gebieden for gebiedsaanwijzingen)
   target_codes:
     name: target_codes
     type: json
-    serializers: []
-    deserializers: []
     nullable: true
   # Hoofdlijnen references
   hoofdlijnen:
     name: hoofdlijnen
     type: json
-    serializers: []
-    deserializers: []
     nullable: true
   # area_id used to store reference to the shape
   area_id:
@@ -660,8 +644,6 @@ columns:
     type: area_id
     type_data:
       relation_field: area
-    serializers: ["optional_str"]
-    deserializers: ["optional_uuid"]
     nullable: true
   # file_id used to store reference to the file
   file_id:
@@ -669,71 +651,51 @@ columns:
     type: file_id
     type_data:
       relation_field: file
-    serializers: ["optional_str"]
-    deserializers: ["optional_uuid"]
     nullable: true
   # Beschrijf de uitwerking van het object
   effect:
     name: effect
     type: str
-    serializers: []
-    deserializers: ["str"]
     nullable: true
   # Rol
   role:
     name: role
     type: str
-    serializers: []
-    deserializers: ["str"]
     nullable: true
   # Roles
   roles:
     name: roles
     type: json
-    serializers: []
-    deserializers: []
     nullable: true
   # Provinciaal Belang
   provincial_interest:
     name: provincial_interest
     type: str
-    serializers: []
-    deserializers: ["str"]
     nullable: true
   # Aanleiding
   cause:
     name: cause
     type: str
-    serializers: []
-    deserializers: ["str"]
     nullable: true
   # Besluitnummer
   decision_number:
     name: decision_number
     type: str
-    serializers: []
-    deserializers: ["str"]
     nullable: true
   # Toelichting
   explanation:
     name: explanation
     type: str
-    serializers: []
-    deserializers: ["str"]
     nullable: true
   # Weblink
   weblink:
     name: weblink
     type: str
-    serializers: []
-    deserializers: ["str"]
     nullable: true
   # IDMS Link
   idms_link:
     name: idms_link
     type: str
-    serializers: []
-    deserializers: ["str"]
     nullable: true
   # Gebied id
   gebied_id:
@@ -741,15 +703,11 @@ columns:
     type: werkingsgebied_id
     type_data:
       relation_field: gebied
-    serializers: ["optional_str"]
-    deserializers: ["optional_uuid"]
     nullable: true
   # Gebied Duiding
   gebied_duiding:
     name: gebied_duiding
     type: str
-    serializers: []
-    deserializers: ["str"]
     nullable: true
   # Primaire koppeling
   hierarchy_code:
@@ -757,57 +715,41 @@ columns:
     type: object_code
     type_data:
       relation_field: hierarchy_statics
-    serializers: ["optional_str"]
-    deserializers: ["optional_str"]
     nullable: true
   werkingsgebied_code:
     name: werkingsgebied_code
     type: object_code
     type_data:
       relation_field: werkingsgebied_statics
-    serializers: ["optional_str"]
-    deserializers: ["optional_str"]
     nullable: true
   gebiedengroep_code:
     name: gebiedengroep_code
     type: object_code
     type_data:
       relation_field: gebiedengroep_statics
-    serializers: ["optional_str"]
-    deserializers: ["optional_str"]
     nullable: true
   ref_type:
     name: ref_type
     type: str
-    serializers: ["optional_str"]
-    deserializers: ["optional_str"]
     nullable: true
   ref_group:
     name: ref_group
     type: str
-    serializers: ["optional_str"]
-    deserializers: ["optional_str"]
     nullable: true
   # Source Title, used to target the Input_Geo_Werkingsgebied
   source_title:
     name: source_title
     type: str
-    serializers: []
-    deserializers: ["str"]
     nullable: true
   # Source UUID, # Source Title, used to target the Input_Geo_Werkingsgebied
   source_uuid:
     name: source_uuid
     type: uuid
-    serializers: ["optional_str"]
-    deserializers: ["optional_uuid"]
     nullable: true
   # Image
   image:
     name: image
     type: str
-    serializers: []
-    deserializers: []
     nullable: true
   # Eigenaar 1
   owner_1_id:
@@ -815,8 +757,6 @@ columns:
     type: user_uuid
     type_data:
       relation_field: owner_1
-    serializers: ["optional_str"]
-    deserializers: ["optional_uuid"]
     nullable: true
     static: true
   # Eigenaar 2
@@ -825,8 +765,6 @@ columns:
     type: user_uuid
     type_data:
       relation_field: owner_2
-    serializers: ["optional_str"]
-    deserializers: ["optional_uuid"]
     nullable: true
     static: true
   # Eigenaar 3
@@ -835,8 +773,6 @@ columns:
     type: user_uuid
     type_data:
       relation_field: owner_3
-    serializers: ["optional_str"]
-    deserializers: ["optional_uuid"]
     nullable: true
     static: true
   # Portefeuillehouder 1
@@ -845,8 +781,6 @@ columns:
     type: user_uuid
     type_data:
       relation_field: portfolio_holder_1
-    serializers: ["optional_str"]
-    deserializers: ["optional_uuid"]
     nullable: true
     static: true
   # Opdrachtgever
@@ -855,16 +789,12 @@ columns:
     type: user_uuid
     type_data:
       relation_field: client_1
-    serializers: ["optional_str"]
-    deserializers: ["optional_uuid"]
     nullable: true
     static: true
   # Thema's
   themas:
     name: themas
     type: json
-    serializers: []
-    deserializers: []
     nullable: true
 
 

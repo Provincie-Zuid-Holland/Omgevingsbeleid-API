@@ -1,0 +1,48 @@
+# VOORBEELD voor het hosten van de API met PostgreSQL/PostGIS. Controleer en pas dit zelf aan
+# voor je eigen omgeving (secrets, TLS/reverse proxy, back-ups, resources, netwerk).
+# Uitleg: docs/docker-productie.md
+#
+# Gebruik:
+#   cp .env.production.example .env.production   # en vul de waarden in
+#   make prod-up
+
+# Eigen projectnaam, zodat deze stack niet botst met de ontwikkel-stack uit docker-compose.yml.
+name: omgevingsbeleid-production
+
+services:
+  api:
+    build:
+      context: ./
+      dockerfile: ./docker/production/Dockerfile
+    image: omgevingsbeleid-api:latest
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      DB_DIALECT: postgresql+psycopg
+      DB_HOST: postgres
+      DB_PORT: 5432
+    ports:
+      # Alleen bereikbaar vanaf de host zelf; zet er een reverse proxy met TLS voor.
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgis/postgis:18-3.7
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:?Zet DB_NAME in .env.production}
+      POSTGRES_USER: ${DB_USER:?Zet DB_USER in .env.production}
+      POSTGRES_PASSWORD: ${DB_PASS:?Zet DB_PASS in .env.production}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - postgres-data:/var/lib/postgresql
+
+volumes:
+  postgres-data:

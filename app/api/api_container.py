@@ -82,7 +82,7 @@ class ApiContainer(containers.DeclarativeContainer):
         werkingsgebieden_repositories.SqliteInputGeoOnderverdelingRepository
     )
     postgresql_input_geo_onderverdeling_repository = providers.Singleton(
-        werkingsgebieden_repositories.SqliteInputGeoOnderverdelingRepository
+        werkingsgebieden_repositories.PostgresqlInputGeoOnderverdelingRepository
     )
 
     module_object_context_repository = providers.Singleton(module_domain.ModuleObjectContextRepository)

@@ -76,11 +76,12 @@ testcov: ## Run tests with coverage (XML report)
 # Docker
 # ---------------------------------------------------------------------------
 
-.PHONY: docker-init docker-up docker-down docker-restart docker-api \
-	docker-drop-database docker-init-database docker-load-fixtures \
-	docker-alembic-create-revision docker-alembic-show-upgrade docker-alembic-do-upgrade \
-	docker-psql
-docker-init: docker-up docker-alembic-do-upgrade ## Start services and run migrations
+.PHONY: docker-init docker-up docker-down docker-restart docker-api docker-psql \
+	docker-alembic-create-revision docker-alembic-show-upgrade docker-alembic-do-upgrade docker-load-fixtures \
+	docker-create-tables-no-migrations docker-drop-database
+
+# Services
+docker-init: docker-up docker-alembic-do-upgrade ## Start services and build the schema with migrations
 
 docker-up: ## Start the docker services
 	docker compose up -d --build --wait
@@ -93,15 +94,10 @@ docker-restart: docker-down docker-init ## Recreate everything from scratch
 docker-api: ## Open a shell in the api container
 	docker compose exec api /bin/bash
 
-docker-drop-database: ## Drop the database in docker
-	docker compose exec api python -m app.cmds dropdb
+docker-psql: ## Open psql in the postgres container
+	docker compose exec -it postgres psql -U omgevingsbeleid omgevingsbeleid
 
-docker-init-database: ## Create the database in docker
-	docker compose exec api python -m app.cmds initdb
-
-docker-load-fixtures: ## Load fixtures into the docker database
-	docker compose exec api python -m app.cmds load-fixtures
-
+# Migrations (the normal route)
 docker-alembic-create-revision: ## Autogenerate a new Alembic migration
 	docker compose exec api python -m alembic revision --autogenerate
 
@@ -111,5 +107,39 @@ docker-alembic-show-upgrade: ## Show the SQL for pending migrations
 docker-alembic-do-upgrade: ## Apply pending migrations
 	docker compose exec api python -m alembic upgrade head
 
-docker-psql: ## Open psql in the postgres container
-	docker compose exec -it postgres psql -U omgevingsbeleid omgevingsbeleid
+docker-load-fixtures: ## Load fixtures into the docker database
+	docker compose exec api python -m app.cmds load-fixtures
+
+# Without migrations: bypasses Alembic; don't mix with docker-init on the same database.
+# Use docker-restart for a clean database.
+docker-create-tables-no-migrations: ## Create tables from the models WITHOUT migrations (breaks a later docker-init)
+	docker compose exec api python -m app.cmds initdb
+
+docker-drop-database: ## Drop tables WITHOUT migrations (alembic_version stays; use docker-restart instead)
+	docker compose exec api python -m app.cmds dropdb
+
+
+# ---------------------------------------------------------------------------
+# Docker production example (see docs/docker-productie.md)
+# ---------------------------------------------------------------------------
+
+PROD_COMPOSE := docker compose -f docker-compose.production.yml --env-file .env.production
+
+.PHONY: prod-build prod-up prod-down prod-logs prod-migrate prod-create-user
+prod-build: ## Build the production example image
+	$(PROD_COMPOSE) build
+
+prod-up: ## Start the production example services
+	$(PROD_COMPOSE) up -d --build --wait
+
+prod-down: ## Stop the production example services (keeps the database volume)
+	$(PROD_COMPOSE) down
+
+prod-logs: ## Follow the logs of the production example services
+	$(PROD_COMPOSE) logs -f
+
+prod-migrate: ## Apply pending migrations in a one-off container (production example)
+	$(PROD_COMPOSE) run --rm --build api alembic upgrade head
+
+prod-create-user: ## Create a user: make prod-create-user args='email "Naam" Superuser'
+	$(PROD_COMPOSE) exec api python -m app.cmds create-user $(args)

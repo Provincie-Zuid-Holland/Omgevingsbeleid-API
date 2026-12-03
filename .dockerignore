@@ -7,21 +7,35 @@ docker/nginx/
 .git
 .github
 .mypy_cache
+.pytest_cache
+.ruff_cache
+.ropeproject
 **/__pycache__/
 __pycache__/
 
 # node
 node_modules/
 
-# Envs
+# Envs and secrets, never in the build context
 .venv/
 venv/
-.env/
-.env/
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Personal scratch
+.hidden/
+**/*.hidden*
 
 # Misc
 *.md
 *.db
 .coverage
+coverage.xml
+htmlcov/
+output/
+.claude/
+.idea/
 .vscode
 pyrightconfig.json

@@ -16,6 +16,7 @@ from app.core.tables.users import UsersTable
 
 class EnvironmentCreate(BaseModel):
     title: str = Field(..., min_length=3)
+    code: str = Field(..., min_length=1, max_length=32)
     description: str
     province_id: str
     authority_id: str
@@ -48,6 +49,7 @@ async def post_create_environment_endpoint(
     environment: PublicationEnvironmentTable = PublicationEnvironmentTable(
         id=uuid.uuid4(),
         title=object_in.title,
+        code=object_in.code,
         description=object_in.description,
         province_id=object_in.province_id,
         authority_id=object_in.authority_id,

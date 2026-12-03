@@ -10,6 +10,9 @@ cgi.log
 search-index.log
 search-date.json
 .env
+.env.*
+!.env.example
+!.env.production.example
 .azure/
 ._env
 ._env_*

@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from fastapi import Depends, HTTPException, status
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.dependencies import depends_db_session
@@ -16,6 +16,7 @@ from app.core.tables.users import UsersTable
 
 class EnvironmentEdit(BaseModel):
     title: str | None = None
+    code: str | None = Field(None, max_length=32)
     description: str | None = None
 
     province_id: str | None = None

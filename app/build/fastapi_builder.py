@@ -43,7 +43,6 @@ class FastAPIBuilder:
         self._add_routes(app, routes)
         app.openapi = self._configure_openapi(
             app,
-            container.config.PROJECT_VERSION(),
             container.config.PROJECT_NAME(),
             container.config.PROJECT_DESC(),
             container.config.OPENAPI_LOGO(),
@@ -81,7 +80,6 @@ class FastAPIBuilder:
     def _configure_openapi(
         self,
         app: FastAPI,
-        project_version: str,
         project_name: str,
         project_description: str,
         openapi_logo: str,
@@ -92,7 +90,7 @@ class FastAPIBuilder:
 
             openapi_schema = get_openapi(
                 title=project_name,
-                version=project_version,
+                version=app.version,
                 openapi_version="3.1.0",
                 description=project_description,
                 routes=app.routes,

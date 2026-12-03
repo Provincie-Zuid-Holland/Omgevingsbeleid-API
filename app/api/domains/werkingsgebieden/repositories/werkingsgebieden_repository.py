@@ -48,8 +48,6 @@ class WerkingsgebiedenRepository(BaseRepository):
             SourceWerkingsgebiedenTable.ref_id,
             SourceWerkingsgebiedenTable.created_date,
             SourceWerkingsgebiedenTable.modified_date,
-            SourceWerkingsgebiedenTable.start_validity,
-            SourceWerkingsgebiedenTable.end_validity,
             SourceWerkingsgebiedenTable.title,
             SourceWerkingsgebiedenTable.geometry_hash,
             row_number,

@@ -54,7 +54,7 @@ class PatchGebiedengroepInputGeoService:
         used_sub_codes: set[str] = set()
         something_changed: bool = False
 
-        for onderverdeling in self._input_geo_werkingsgebied.Onderverdelingen:
+        for onderverdeling in self._input_geo_werkingsgebied.onderverdelingen:
             sub_object_static: ObjectStaticsTable = await self._ensure_static_object(
                 main_obj,
                 onderverdeling,
@@ -89,7 +89,7 @@ class PatchGebiedengroepInputGeoService:
                 {
                     "gebieden": list(used_sub_codes),
                     "source_title": self._input_geo_werkingsgebied.title,
-                    "source_id": self._input_geo_werkingsgebied.id,
+                    "source_uuid": self._input_geo_werkingsgebied.id,
                 },
                 self._timepoint,
                 self._user.id,
@@ -136,7 +136,7 @@ class PatchGebiedengroepInputGeoService:
                 object_type=self._onderverdeling_object_type,
                 object_id=generate_id_subq,
                 code=(self._onderverdeling_object_type + "-" + func.cast(generate_id_subq, String)),
-                cached_title=onderverdeling.Title,
+                cached_title=onderverdeling.title,
                 source_identifier=source_key,
                 # These are inherited from the parent object
                 owner_1_id=main_obj.object_statics.owner_1_id,

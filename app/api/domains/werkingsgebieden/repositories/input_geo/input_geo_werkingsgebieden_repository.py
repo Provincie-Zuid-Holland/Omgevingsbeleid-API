@@ -4,7 +4,7 @@ from datetime import date
 
 from sqlalchemy import desc, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import aliased
+from sqlalchemy.orm import aliased, selectinload
 from sqlalchemy.sql import func
 
 from app.api.base_repository import BaseRepository
@@ -16,15 +16,19 @@ class InputGeoWerkingsgebiedenRepository(BaseRepository):
     async def get_by_id(
         self, session: AsyncSession, werkingsgbied_uuid: uuid.UUID
     ) -> InputGeoWerkingsgebiedenTable | None:
-        stmt = select(InputGeoWerkingsgebiedenTable).where(InputGeoWerkingsgebiedenTable.UUID == werkingsgbied_uuid)
+        stmt = (
+            select(InputGeoWerkingsgebiedenTable)
+            .where(InputGeoWerkingsgebiedenTable.id == werkingsgbied_uuid)
+            .options(selectinload(InputGeoWerkingsgebiedenTable.onderverdelingen))
+        )
         return await self.fetch_first(session, stmt)
 
     async def get_by_title_paginated(
         self, session: AsyncSession, title: str, from_date: date | None
     ) -> Sequence[InputGeoWerkingsgebiedenTable]:
-        stmt = select(InputGeoWerkingsgebiedenTable).filter(InputGeoWerkingsgebiedenTable.Title == title)
+        stmt = select(InputGeoWerkingsgebiedenTable).filter(InputGeoWerkingsgebiedenTable.title == title)
         if from_date:
-            stmt = stmt.filter(InputGeoWerkingsgebiedenTable.Created_Date >= from_date)
+            stmt = stmt.filter(InputGeoWerkingsgebiedenTable.created_date >= from_date)
 
         result: Sequence[InputGeoWerkingsgebiedenTable] = (await session.scalars(stmt)).all()
         return result
@@ -33,8 +37,8 @@ class InputGeoWerkingsgebiedenRepository(BaseRepository):
         row_number = (
             func.row_number()
             .over(
-                partition_by=InputGeoWerkingsgebiedenTable.Title,
-                order_by=desc(InputGeoWerkingsgebiedenTable.Created_Date),
+                partition_by=InputGeoWerkingsgebiedenTable.title,
+                order_by=desc(InputGeoWerkingsgebiedenTable.created_date),
             )
             .label("_row_number")
         )
