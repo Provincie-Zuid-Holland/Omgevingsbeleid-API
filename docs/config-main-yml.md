@@ -95,7 +95,7 @@ Welke controles er bestaan, ligt vast in de code. In dit blok bepaal je welke ve
 | `check_empty_area_designation_text` | `fields` | Geen lege gebiedsaanwijzing-markeringen in de tekst |
 | `area_designation_ref_check` | `object_type`, `ref_type_field`, `ref_group_field` | Geldige combinatie van type en groep bij gebiedsaanwijzingen |
 | `hoofdlijnen_check` | `field`, `allowed_object_types` | Verwijzingen naar hoofdlijnen kloppen |
-| `themas_check` | `field` | Geldige thema's |
+| `themas_check` | `field` | Alleen geldige thema's worden gebruikt |
 | `require_existing_hierarchy_code` | `field` | Het bovenliggende object (`hierarchy_code`) bestaat |
 | `newest_input_geo_onderverdeling_used` | `object_type`, `field` | Een gebied gebruikt de nieuwste versie van de geometrie (waarschuwing) |
 
