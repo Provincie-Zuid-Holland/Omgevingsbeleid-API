@@ -1,0 +1,624 @@
+id: beleidsuitwerking
+object_type: beleidsuitwerking
+
+sort_allowed_columns: &sort_allowed_columns
+  - Object_ID
+  - Title
+  - Modified_Date
+
+sort_default_title: &sort_default_title
+  default:
+    column: Title
+    order: asc
+  allowed_columns: *sort_allowed_columns
+
+sort_default_modified_date: &sort_default_modified_date
+  default:
+    column: Modified_Date
+    order: desc
+  allowed_columns: *sort_allowed_columns
+
+roles_allowed_values_list_data: &roles_allowed_values_list_data
+  allowed_values:
+    - "Presterende provincie: waar overheidsinvesteringen onmisbaar zijn, zelf prestaties leveren."
+    - "Samenwerkende provincie: waar (meer) regie nodig is, netwerkend werken."
+    - "Rechtmatige provincie: waar normerend optreden noodzakelijk is, wettelijke bevoegdheden inzetten."
+    - "Responsieve provincie: zoveel mogelijk overlaten aan initiatieven uit de samenleving."
+
+api:
+  routers:
+    - prefix: /beleidsuitwerkingen
+      endpoints:
+        - resolver: valid_list_lineages
+          resolver_data:
+            path: /valid
+            response_model: beleidsuitwerking_basic
+            allowed_filter_columns:
+              - Title
+              - Weblink
+            sort: *sort_default_title
+        - resolver: valid_list_lineage_tree
+          resolver_data:
+            path: /valid/{lineage_id}
+            response_model: beleidsuitwerking_basic
+            allowed_filter_columns:
+              - Title
+              - Weblink
+            sort: *sort_default_modified_date
+        - resolver: object_version
+          resolver_data:
+            path: /version/{object_uuid}
+            response_model: beleidsuitwerking_full
+        - resolver: object_latest
+          resolver_data:
+            path: /latest/{lineage_id}
+            response_model: beleidsuitwerking_full
+        - resolver: list_relations
+          resolver_data:
+            path: /relations/{lineage_id}
+        - resolver: overwrite_relations
+          resolver_data:
+            path: /relations/{lineage_id}
+            allowed_object_types_relations:
+              - beleidskeuze
+              - gebiedsprogramma
+              - verplicht_programma
+    - prefix: /beleidsuitwerking/static/{lineage_id}
+      endpoints:
+        - resolver: get_object_static
+          resolver_data:
+            response_model: beleidsuitwerking_static
+        - resolver: edit_object_static
+          resolver_data:
+            request_model: beleidsuitwerking_static_post
+            result_model: beleidsuitwerking_static_post_validated
+    - prefix: /modules/{module_id}/object/beleidsuitwerking
+      endpoints:
+        - resolver: module_patch_object
+          resolver_data:
+            path: /{lineage_id}
+            request_model: beleidsuitwerking_patch
+            response_model: beleidsuitwerking_uuid
+        - resolver: module_list_lineage_tree
+          resolver_data:
+            path: /{lineage_id}
+            response_model: beleidsuitwerking_extended
+            allowed_filter_columns:
+              - Title
+              - Weblink
+            sort: *sort_default_modified_date
+        - resolver: module_object_latest
+          resolver_data:
+            path: /latest/{lineage_id}
+            response_model: beleidsuitwerking_full
+        - resolver: module_object_version
+          resolver_data:
+            path: /version/{object_uuid}
+            response_model: beleidsuitwerking_full
+    - prefix: /modules/objects/beleidsuitwerking
+      endpoints:
+        - resolver: list_active_module_objects
+          resolver_data:
+            path: /active/{lineage_id}
+    - prefix: /revisions/{module_id}/beleidsuitwerking/version/{object_uuid}
+      endpoints:
+        - resolver: module_object_version
+          resolver_data:
+            response_model: beleidsuitwerking_full
+            minimum_status: 'Ontwerp GS Concept'
+            require_auth: False
+
+fields:
+  title:
+    name: Title
+    type: str
+    column: title
+    validators:
+      - id: none_to_default_value
+  description:
+    name: Description
+    type: str
+    column: description
+    validators:
+      - id: none_to_default_value
+  roles:
+    name: Roles
+    type: list_str
+    column: roles
+    validators:
+      - id: none_to_default_value
+  effect:
+    name: Effect
+    type: str
+    column: effect
+    validators:
+      - id: none_to_default_value
+  idms_link:
+    name: IDMS_Link
+    type: str
+    column: idms_link
+    validators:
+      - id: none_to_default_value
+  decision_number:
+    name: Decision_Number
+    type: str
+    column: decision_number
+    validators:
+      - id: none_to_default_value
+  documents:
+    name: Documents
+    type: list_str
+    column: documents
+    validators:
+      - id: none_to_default_value
+  hierarchy_code:
+    name: Hierarchy_Code
+    type: str
+    column: hierarchy_code
+    validators:
+      - id: none_to_default_value
+  werkingsgebied_code:
+    name: Werkingsgebied_Code
+    type: str
+    column: werkingsgebied_code
+    validators:
+      - id: none_to_default_value
+  gebiedengroep_code:
+    optional: true
+    default: none
+    name: Gebiedengroep_Code
+    type: str
+    column: gebiedengroep_code
+    validators:
+      - id: none_to_default_value
+  hoofdlijnen:
+    name: Hoofdlijnen
+    type: list_str
+    column: hoofdlijnen
+    validators:
+      - id: none_to_default_value
+  themas:
+    name: Themas
+    type: list_str
+    column: themas
+    validators:
+      - id: none_to_default_value
+
+  # Statics
+  owner_1_uuid:
+    name: Owner_1_UUID
+    type: uuid
+    column: owner_1_uuid
+    optional: true
+  owner_2_uuid:
+    name: Owner_2_UUID
+    type: uuid
+    column: owner_2_uuid
+    optional: true
+  owner_3_uuid:
+    name: Owner_3_UUID
+    type: uuid
+    column: owner_3_uuid
+    optional: true
+  portfolio_holder_1_uuid:
+    name: Portfolio_Holder_1_UUID
+    type: uuid
+    column: portfolio_holder_1_uuid
+    optional: true
+  client_1_uuid:
+    name: Client_1_UUID
+    type: uuid
+    column: client_1_uuid
+    optional: true
+
+models:
+  beleidsuitwerking_minimal:
+    name: BeleidsuitwerkingMinimal
+    fields:
+      object_type:
+      object_id:
+      uuid:
+      title:
+  beleidsuitwerking_basic:
+    name: BeleidsuitwerkingBasic
+    fields:
+      object_id:
+      code:
+      uuid:
+      adjust_on:
+      created_date:
+      modified_date:
+      start_validity:
+      end_validity:
+      title:
+    services:
+      next_object_version:
+        to_field: Next_Version
+  beleidsuitwerking_extended:
+    name: BeleidsuitwerkingExtended
+    fields:
+      object_id:
+      code:
+      uuid:
+      adjust_on:
+      created_date:
+      modified_date:
+      start_validity:
+      end_validity:
+      title:
+      hierarchy_code:
+      werkingsgebied_code:
+      gebiedengroep_code:
+      themas:
+      hoofdlijnen:
+    dependency_model_ids:
+      - user_short
+    services:
+      foreign_keys_extender:
+        fields_map:
+          - to_field: Created_By
+            model_id: user_short
+          - to_field: Modified_By
+            model_id: user_short
+      static_foreign_keys_extender:
+        fields_map:
+          - to_field: Owner_1
+            model_id: user_short
+          - to_field: Owner_2
+            model_id: user_short
+          - to_field: Owner_3
+            model_id: user_short
+          - to_field: Portfolio_Holder_1
+            model_id: user_short
+          - to_field: Client_1
+            model_id: user_short
+  beleidsuitwerking_full:
+    name: BeleidsuitwerkingFull
+    fields:
+      object_id:
+      code:
+      uuid:
+      adjust_on:
+      created_date:
+      modified_date:
+      start_validity:
+      end_validity:
+      title:
+      description:
+      documents:
+      roles:
+      effect:
+      hierarchy_code:
+      werkingsgebied_code:
+      gebiedengroep_code:
+      themas:
+      hoofdlijnen:
+    dependency_model_ids:
+      - user_short
+      - hierarchy_statics
+      - beleidskeuze_minimal
+      - gebiedsprogramma_minimal
+      - werkingsgebied_basic
+      - werkingsgebied_statics
+      - gebied_basic
+    services:
+      next_object_version:
+        to_field: Next_Version
+      public_revisions:
+        to_field: Public_Revisions
+      join_werkingsgebieden:
+        model_id: werkingsgebied_basic
+        to_field: Werkingsgebied
+        from_field: Werkingsgebied_Code
+      join_documents:
+        to_field: Documents_Statics
+        from_field: Documents
+      join_gebiedengroepen:
+        to_field: Gebiedengroep_Static
+        from_field: Gebiedengroep_Code
+      join_gebiedsaanwijzingen:
+        to_field: Gebiedsaanwijzingen_Gebieden
+        to_model: gebied_basic
+        from_fields:
+          - Description
+          - Effect
+        columns:
+          - Target_Codes
+          - Gebieden
+      join_hoofdlijnen:
+        to_field: Hoofdlijnen_Statics
+        from_fields:
+          - Hoofdlijnen
+      insert_assets:
+        fields:
+          - Description
+          - Effect
+      relations:
+        objects:
+          - object_type: beleidskeuze
+            object_id: beleidskeuze
+            to_field: "Beleidskeuzes"
+            model_id: beleidskeuze_minimal
+            wrapped_with_relation_data: true
+          - object_type: gebiedsprogramma
+            object_id: gebiedsprogramma
+            to_field: "Gebiedsprogrammas"
+            model_id: gebiedsprogramma_minimal
+            wrapped_with_relation_data: true
+      foreign_keys_extender:
+        fields_map:
+          - to_field: Hierarchy_Statics
+            model_id: hierarchy_statics
+          - to_field: Werkingsgebied_Statics
+            model_id: werkingsgebied_statics
+          - to_field: Created_By
+            model_id: user_short
+          - to_field: Modified_By
+            model_id: user_short
+      static_foreign_keys_extender:
+        fields_map:
+          - to_field: Owner_1
+            model_id: user_short
+          - to_field: Owner_2
+            model_id: user_short
+          - to_field: Owner_3
+            model_id: user_short
+          - to_field: Portfolio_Holder_1
+            model_id: user_short
+          - to_field: Client_1
+            model_id: user_short
+  beleidsuitwerking_patch:
+    name: BeleidsuitwerkingPatch
+    fields:
+      title:
+        default: none
+        optional: true
+        validators:
+          - id: length
+            data:
+              min: 3
+              max: 200
+          - id: plain_text
+      description:
+        default: none
+        optional: true
+        validators:
+          - id: html
+          - id: gebiedsaanwijzing_in_text
+            data:
+              allowed_code_types:
+                - gebiedsaanwijzing
+          - id: image
+            data:
+              max_width: 1500
+              max_height: 2500
+              max_kb: 800
+      roles:
+        validators:
+          - id: allowed_values_list
+            data: *roles_allowed_values_list_data
+          - id: not_empty
+      effect:
+        default: none
+        optional: true
+        validators:
+          - id: html
+          - id: gebiedsaanwijzing_in_text
+            data:
+              allowed_code_types:
+                - gebiedsaanwijzing
+          - id: image
+            data:
+              max_width: 1500
+              max_height: 2500
+              max_kb: 800
+      hierarchy_code:
+        default: none
+        optional: true
+        validators:
+          - id: object_code_allowed_type
+            data:
+              allowed_object_types:
+                - beleidskeuze
+          - id: object_code_exists
+      documents:
+        default: none
+        optional: true
+        validators:
+          - id: object_codes_allowed_type
+            data:
+              allowed_object_types:
+                - document
+          - id: object_codes_exists
+      werkingsgebied_code:
+        default: none
+        optional: true
+        validators:
+          - id: object_code_allowed_type
+            data:
+              allowed_object_types:
+                - werkingsgebied
+          - id: object_code_exists
+      gebiedengroep_code:
+        default: none
+        optional: true
+        validators:
+          - id: object_code_allowed_type
+            data:
+              allowed_object_types:
+                - gebiedengroep
+          - id: object_code_exists
+      themas:
+        optional: true
+      hoofdlijnen:
+        optional: true
+    services:
+      extract_assets:
+        fields:
+          - Description
+          - Effect
+  beleidsuitwerking_static:
+    name: BeleidsuitwerkingStatic
+    static_only: true
+    fields: {}
+    dependency_model_ids:
+      - user_short
+    services:
+      static_foreign_keys_extender:
+        fields_map:
+          - to_field: Owner_1
+            model_id: user_short
+          - to_field: Owner_2
+            model_id: user_short
+          - to_field: Owner_3
+            model_id: user_short
+          - to_field: Portfolio_Holder_1
+            model_id: user_short
+          - to_field: Client_1
+            model_id: user_short
+  beleidsuitwerking_static_post:
+    name: BeleidsuitwerkingStaticPost
+    static_only: true
+    fields:
+      owner_1_uuid:
+      owner_2_uuid:
+      owner_3_uuid:
+      portfolio_holder_1_uuid:
+      client_1_uuid:
+  beleidsuitwerking_static_post_validated:
+    name: BeleidsuitwerkingStaticPostValidated
+    static_only: true
+    model_validators:
+      - id: not_equal_root
+        data:
+          fields:
+            - Owner_1_UUID
+            - Owner_2_UUID
+            - Owner_3_UUID
+          allow_none: True
+          error_message: Owners should vary
+      - id: required_fields
+        data:
+          fields:
+            - Owner_1_UUID
+          error_message: Missing required value
+    fields:
+      owner_1_uuid:
+      owner_2_uuid:
+      owner_3_uuid:
+      portfolio_holder_1_uuid:
+      client_1_uuid:
+  beleidsuitwerking_uuid:
+    name: BeleidsuitwerkingUUID
+    fields:
+      object_id:
+      uuid:
+  beleidsuitwerking_module_validate:
+    name: BeleidsuitwerkingModuleValidate
+    fields:
+      title:
+        validators:
+          - id: length
+            data:
+              min: 3
+              max: 200
+          - id: plain_text
+      description:
+        validators:
+          - id: length
+            data:
+              min: 3
+          - id: html
+      roles:
+        validators:
+          - id: allowed_values_list
+            data: *roles_allowed_values_list_data
+          - id: not_empty
+      effect:
+        optional: true
+        validators:
+          - id: none_to_default_value
+          - id: length
+            data:
+              min: 3
+          - id: html
+      hierarchy_code:
+        validators:
+          - id: object_code_allowed_type
+            data:
+              allowed_object_types:
+                - beleidskeuze
+          - id: object_code_exists
+      documents:
+        default: none
+        optional: true
+        validators:
+          - id: object_codes_allowed_type
+            data:
+              allowed_object_types:
+                - document
+          - id: object_codes_exists
+      werkingsgebied_code:
+        default: none
+        optional: true
+        validators:
+          - id: object_code_allowed_type
+            data:
+              allowed_object_types:
+                - werkingsgebied
+          - id: object_code_exists
+  beleidsuitwerking_publication_validate:
+    name: BeleidsuitwerkingModuleValidate
+    fields:
+      title:
+        validators:
+          - id: length
+            data:
+              min: 3
+              max: 200
+          - id: plain_text
+      description:
+        validators:
+          - id: length
+            data:
+              min: 3
+          - id: html
+      roles:
+        default: none
+        optional: true
+        validators:
+          - id: allowed_values_list
+            data: *roles_allowed_values_list_data
+      effect:
+        optional: true
+        validators:
+          - id: none_to_default_value
+          - id: length
+            data:
+              min: 3
+          - id: html
+      hierarchy_code:
+        validators:
+          - id: object_code_allowed_type
+            data:
+              allowed_object_types:
+                - beleidskeuze
+          - id: object_code_exists
+      documents:
+        default: none
+        optional: true
+        validators:
+          - id: object_codes_allowed_type
+            data:
+              allowed_object_types:
+                - document
+          - id: object_codes_exists
+      werkingsgebied_code:
+        default: none
+        optional: true
+        validators:
+          - id: object_code_allowed_type
+            data:
+              allowed_object_types:
+                - werkingsgebied
+          - id: object_code_exists

@@ -52,6 +52,7 @@ api:
             path: /relations/{lineage_id}
             allowed_object_types_relations:
               - maatregel
+              - beleidsuitwerking
               - wettelijke_taak
     - prefix: /verplicht-programma/static/{lineage_id}
       endpoints:
@@ -251,6 +252,7 @@ models:
       - user_short
       - wettelijke_taak_minimal
       - maatregel_minimal
+      - beleidsuitwerking_minimal
     services:
       join_objects:
         to_field: Maatregelen_Statics
@@ -270,6 +272,11 @@ models:
             object_id: maatregel
             to_field: "Maatregelen"
             model_id: maatregel_minimal
+            wrapped_with_relation_data: true
+          - object_type: beleidsuitwerking
+            object_id: beleidsuitwerking
+            to_field: "Beleidsuitwerkingen"
+            model_id: beleidsuitwerking_minimal
             wrapped_with_relation_data: true
       foreign_keys_extender:
         fields_map:
@@ -339,6 +346,7 @@ models:
             data:
               allowed_object_types:
                 - maatregel
+                - beleidsuitwerking
           - id: object_codes_valid_for_module
     services:
       extract_assets:
@@ -423,5 +431,6 @@ models:
             data:
               allowed_object_types:
                 - maatregel
+                - beleidsuitwerking
           - id: object_codes_exists
           - id: not_empty
