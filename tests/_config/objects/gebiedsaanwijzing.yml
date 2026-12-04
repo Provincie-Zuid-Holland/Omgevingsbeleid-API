@@ -193,7 +193,7 @@ models:
       - user_short
     services:
       join_objects:
-        to_field: Geo_Statics
+        to_field: Target_Codes_Statics
         from_field: Target_Codes
       foreign_keys_extender:
         fields_map:
