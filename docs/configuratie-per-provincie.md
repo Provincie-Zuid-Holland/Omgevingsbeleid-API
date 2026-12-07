@@ -48,7 +48,7 @@ Niet ieder objecttype is even vrij in te richten. Er zijn op dit moment drie soo
 | Soort | Voorbeelden in Zuid-Holland | Wat het is | Vrij in te richten |
 |---|---|---|---|
 | **Module-objecten** | `ambitie`, `beleidsdoel`, `beleidskeuze`, `maatregel` | De beleidsteksten van de provincie. Ze worden gewijzigd in een [module](modules.md) en gepubliceerd | Ja |
-| **Atemporele objecten** | `nationaal_belang`, `wettelijke_taak`, `verplicht_programma` | Tekstobjecten zonder versies. Ze gaan niet door een module en worden niet gepubliceerd | Ja |
+| **Atemporele objecten** | `nationaal_belang`, `wettelijke_taak` | Tekstobjecten zonder versies. Ze gaan niet door een module en worden niet gepubliceerd | Ja |
 | **Annotatie-objecten** | `gebied`, `gebiedengroep`, `gebiedsaanwijzing`, `document` | Objecten die extra gegevens toevoegen aan beleidsobjecten, zoals een gebied of een PDF. Er is veel code speciaal voor deze typen geschreven. Daarom halen we ze waarschijnlijk uit de yml-bestanden, zodat duidelijk is dat de code ze zelf gebruikt | Nee |
 
 ## Wat vastligt
