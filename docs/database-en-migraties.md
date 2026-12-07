@@ -118,3 +118,11 @@ make load-fixtures     # laadt de testdata
 ```
 
 `make reset-test-database` voert deze drie stappen achter elkaar uit.
+
+
+### Postgres extensies
+
+Op dit moment worden de volgende PostgreSQL extensies gebruikt:
+- `age`: Apache AGE maakt van Postgres een graafdatabase
+- `pg_trgm`: doet fuzzy tekstzoeken op basis van trigrammen
+- `pgcrypto`: levert cryptografische functies in SQL: hashing, wachtwoordhashing, encryptie en willekeurige bytes

@@ -127,6 +127,7 @@ Gebruikelijke modellen per type (neem ze over van een bestaand type):
 | `<type>_static`, `<type>_static_post`, `<type>_static_post_validated` | Het bekijken en wijzigen van de static velden, zoals de eigenaren |
 | `<type>_id` | De response na een wijziging in een module |
 | `<type>_module_validate` | De velden die ingevuld moeten zijn voordat een module de status Vastgesteld kan krijgen (via `required_object_fields` in `main.yml`) |
+| `<type>_publication_validate` | De velden die ingevuld moeten zijn als een module daadwerkelijk gepubliceerd wordt |
 | `<type>_create`, `<type>_edit` | Het aanmaken en wijzigen van atemporele typen, die buiten modules worden beheerd |
 
 ## Validators

@@ -6,13 +6,14 @@
 #   docker build -f docker/production/Dockerfile -t omgevingsbeleid-api .
 
 ARG PYTHON_VERSION=3.13
+ARG UV_VERSION=0.13.12
 
 
 # Stap 1: dependencies installeren in een virtualenv.
 # De volledige python-image bevat git, nodig voor de git-dependency `dso`.
 FROM python:${PYTHON_VERSION}-trixie AS builder
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.12 /uv /uvx /bin/
+COPY --from=ghcr.io/astral-sh/uv:${UV_VERSION} /uv /uvx /bin/
 
 ENV UV_PROJECT_ENVIRONMENT=/app/.venv \
     UV_COMPILE_BYTECODE=1 \
