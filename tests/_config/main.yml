@@ -5,6 +5,31 @@ model_map: &model_map
   gebiedengroep: gebiedengroep_basic
   gebied: gebied_basic
   gebiedsaanwijzing: gebiedsaanwijzing_basic
+  
+user_allowed_roles: &user_allowed_roles
+  "Superuser":
+    - "Ambtelijk opdrachtgever"
+    - "Basic"
+    - "Behandelend Ambtenaar"
+    - "Portefeuillehouder"
+    - "Publiceerder"
+    - "Regisseur Omgevingsbeleid"
+    - "Technisch Beheerder"
+  "Technisch Beheerder":
+    - "Ambtelijk opdrachtgever"
+    - "Basic"
+    - "Behandelend Ambtenaar"
+    - "Portefeuillehouder"
+    - "Publiceerder"
+    - "Regisseur Omgevingsbeleid"
+    - "Technisch Beheerder"
+  "Regisseur Omgevingsbeleid":
+    - "Ambtelijk opdrachtgever"
+    - "Basic"
+    - "Behandelend Ambtenaar"
+    - "Portefeuillehouder"
+    - "Publiceerder"
+    - "Regisseur Omgevingsbeleid"
 
 api:
   routers:
@@ -12,23 +37,15 @@ api:
       endpoints:
         - resolver: create_user
           resolver_data:
-            allowed_roles:
-              - "Ambtelijk opdrachtgever"
-              - "Basic"
-              - "Behandelend Ambtenaar"
-              - "Portefeuillehouder"
-              - "Regisseur Omgevingsbeleid"
+            allowed_roles: *user_allowed_roles
+
     - prefix: /users/{user_uuid}
       endpoints:
         - resolver: get_user
         - resolver: edit_user
           resolver_data:
-            allowed_roles:
-              - "Ambtelijk opdrachtgever"
-              - "Basic"
-              - "Behandelend Ambtenaar"
-              - "Portefeuillehouder"
-              - "Regisseur Omgevingsbeleid"
+            allowed_roles: *user_allowed_roles
+
     - prefix: /storage-files
       endpoints:
         - resolver: list_storage_files
