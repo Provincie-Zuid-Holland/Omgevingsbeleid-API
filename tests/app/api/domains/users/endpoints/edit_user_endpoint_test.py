@@ -132,3 +132,31 @@ def test_edit_user_rejected(
     response = test_client.post(f"/users/{target}", json=payload)
     assert response.status_code == expected_status, response.text
     assert response.json()["detail"] == expected_detail
+
+
+@pytest.mark.parametrize(
+    "client_fixture, target_key, payload, expected_status",
+    [
+        pytest.param("regisseur", "publiceerder", {"IsActive": False}, 200, id="regisseur_deactivates_publiceerder"),
+        pytest.param("regisseur", "viewer", {"Roles": ["Publiceerder"]}, 200, id="regisseur_assigns_publiceerder"),
+        pytest.param("regisseur", "beheerder", {"IsActive": False}, 400, id="regisseur_deactivates_beheerder"),
+        pytest.param("regisseur", "beheerder", {"Roles": ["Basic"]}, 400, id="regisseur_removes_beheerder_role"),
+        pytest.param("regisseur", "viewer", {"Roles": ["Technisch Beheerder"]}, 400, id="regisseur_assigns_beheerder"),
+        pytest.param("beheerder", "publiceerder", {"IsActive": False}, 200, id="beheerder_deactivates_publiceerder"),
+        pytest.param("beheerder", "viewer", {"Roles": ["Technisch Beheerder"]}, 200, id="beheerder_assigns_beheerder"),
+        pytest.param("beheerder", "regisseur", {"IsActive": False}, 200, id="beheerder_deactivates_regisseur"),
+    ],
+)
+def test_edit_user_per_logged_in_role(
+    request: FixtureRequest,
+    ctx: Context,
+    client_fixture: str,
+    target_key: str,
+    payload: dict,
+    expected_status: int,
+):
+    test_client: TestClient = request.getfixturevalue(client_fixture)
+    target: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, target_key))
+
+    response = test_client.post(f"/users/{target}", json=payload)
+    assert response.status_code == expected_status, response.text
