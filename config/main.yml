@@ -15,6 +15,23 @@ sort_default_object_id: &sort_default_object_id
     order: asc
   allowed_columns: *sort_allowed_object_columns
 
+user_allowed_roles: &user_allowed_roles
+  "Technisch Beheerder":
+    - "Ambtelijk opdrachtgever"
+    - "Basic"
+    - "Behandelend Ambtenaar"
+    - "Portefeuillehouder"
+    - "Publiceerder"
+    - "Regisseur Omgevingsbeleid"
+    - "Technisch Beheerder"
+  "Regisseur Omgevingsbeleid":
+    - "Ambtelijk opdrachtgever"
+    - "Basic"
+    - "Behandelend Ambtenaar"
+    - "Portefeuillehouder"
+    - "Publiceerder"
+    - "Regisseur Omgevingsbeleid"
+
 validate_rules:
   module:
     area_designation_ref_check:
@@ -187,13 +204,7 @@ api:
                 - Email
         - resolver: create_user
           resolver_data:
-            allowed_roles:
-              - "Ambtelijk opdrachtgever"
-              - "Basic"
-              - "Behandelend Ambtenaar"
-              - "Portefeuillehouder"
-              - "Regisseur Omgevingsbeleid"
-
+            allowed_roles: *user_allowed_roles
     - prefix: /users/search
       endpoints:
         - resolver: search_users
@@ -210,12 +221,7 @@ api:
         - resolver: get_user
         - resolver: edit_user
           resolver_data:
-            allowed_roles:
-              - "Ambtelijk opdrachtgever"
-              - "Basic"
-              - "Behandelend Ambtenaar"
-              - "Portefeuillehouder"
-              - "Regisseur Omgevingsbeleid"
+            allowed_roles: *user_allowed_roles
         - resolver: reset_user_password
           resolver_data:
             path: /reset-password
