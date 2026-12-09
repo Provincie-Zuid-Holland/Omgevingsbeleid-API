@@ -5,18 +5,18 @@
 # Responsibilities of this pipeline:
 #   1. Build (tests, SCA, versioned artifact) on all triggers
 #   2. Deploy its own build:
-#        main       →  Dev (automatic) → Done Dev, Gate → Test
-#        tag v*     →  Gate → Acc → Done Acc, Gate → Prod
-#        release     →  Gate → Acc → Done Acc, Gate → Prod
-#      Per environment: [Done previous environment] → release notes → Gate → deploy →
-#      build tag and work item comments (see cicd-templates/release-env.yml)
-#      Gate and Done are ManualValidation jobs, not environment checks.
+#        main       →  Dev (automatic) → post-approval Dev → pre-approval, Test
+#        tag v*     →  pre-approval, Acc → post-approval Acc → pre-approval, Prod
+#        release     →  pre-approval, Acc → post-approval Acc → pre-approval, Prod
+#      Per environment: release notes (right after Build) and pre-approval → deploy →
+#      build tag and work item comments → post-approval (see cicd-templates/release-env.yml)
+#      Approvals are ManualValidation jobs, not environment checks.
 #
 # A release to Acc and Prod starts with a tag (e.g. v1.4.0) on a commit that has
 # been deployed to Test. Merging a branch such as release-30-10-2026 into the branch "release" also starts this release.
-# Every run on main waits at the Done of Dev, the first approval after the
+# Every run on main waits at the post-approval of Dev, the first approval after the
 # automatic Dev deploy: approve only the newest one and ignore the rest,
-# which expire on their own.
+# which expire on their own. There is no Exclusive Lock on the environments.
 #
 # The environments (<prefix>-Dev/Test/Acc/Prod) are shared with the frontend
 # pipeline, so the deployment history of FE and BE is in one place.
@@ -42,10 +42,6 @@ resources:
           name: Omgevingsbeleid/Omgevingsbeleid-pipelines
           ref: refs/heads/main
 
-# With multiple runs waiting on the same environment only the newest continues
-# (works together with the Exclusive Lock check on the target environment).
-lockBehavior: runLatest
-
 pool:
     name: "PZH-Ubuntu-Agent"
 
@@ -56,9 +52,9 @@ variables:
     environmentPrefix: "POC2" # Temp for testing, e.g. POC2 → POC2-Test
     # Who may approve per environment: Azure DevOps groups (see ManualValidation@1).
     # Group membership is managed in Azure DevOps, so no people are named here.
-    # The list of an environment applies to its Gate (approval to deploy) and to
-    # the Done after it (approval to start the next environment). Dev has no
-    # Gate, so approversDev only applies to the Done after Dev.
+    # The list of an environment applies to its pre-approval (approval to deploy)
+    # and to the post-approval after it (approval to start the next environment).
+    # Dev has no pre-approval, so approversDev only applies to the post-approval of Dev.
     approversDev: "Approvers-DEV"
     approversTest: "Approvers-TEST"
     approversAcc: "Approvers-ACC"
@@ -192,13 +188,28 @@ stages:
                                   echo "DEV BE: $(date -u +%Y-%m-%dT%H:%M:%SZ) | $(Build.SourceBranchName)"
                               displayName: "Log deployment timestamp"
 
+          - template: cicd-templates/approval-job.yml@templates
+            parameters:
+                job: PostApproval
+                dependsOn: Dev
+                displayName: "Post-approval: Dev finished"
+                waitName: "Wait for Dev post-approval"
+                approvers: ${{ variables.approversDev }}
+                allowSelfApproval: true
+                instructions: |
+                    Confirm that Dev is finished for BE, so the build can move on to Test.
+
+                    Build: $(Build.BuildNumber)
+                    Branch: $(Build.SourceBranchName)
+                    Run: $(System.CollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)
+
     # =========================================================================
     # Test, Acc and Prod
-    #   main            Dev → Done Dev, Gate → Test
-    #   tag v*, release  Gate → Acc → Done Acc, Gate → Prod
+    #   main            Dev → post-approval Dev, pre-approval → Test
+    #   tag v*, release  pre-approval → Acc → post-approval Acc, pre-approval → Prod
     # =========================================================================
 
-    # Test follows Dev (Done Dev, then the Test Gate) and is only offered on main.
+    # Test follows Dev (post-approval Dev, then the pre-approval of Test) and is only offered on main.
     # Per push, approve only the newest run, the rest expires on its own.
     - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/poc2.0/main') }}:
           - template: cicd-templates/release-env.yml@templates
@@ -208,7 +219,6 @@ stages:
                 component: BE
                 environmentPrefix: ${{ variables.environmentPrefix }}
                 approvers: ${{ variables.approversTest }}
-                previousApprovers: ${{ variables.approversDev }}
                 allowSelfApproval: true
                 variableGroup: vg-poc-ob-pipeline-variables
                 deploySteps:
@@ -226,6 +236,8 @@ stages:
                 component: BE
                 environmentPrefix: ${{ variables.environmentPrefix }}
                 approvers: ${{ variables.approversAcc }}
+                postApproval: true
+                postApprovers: ${{ variables.approversAcc }}
                 allowSelfApproval: true
                 variableGroup: vg-poc-ob-pipeline-variables
                 deploySteps:
@@ -243,7 +255,6 @@ stages:
                 component: BE
                 environmentPrefix: ${{ variables.environmentPrefix }}
                 approvers: ${{ variables.approversProd }}
-                previousApprovers: ${{ variables.approversAcc }}
                 allowSelfApproval: true
                 variableGroup: vg-poc-ob-pipeline-variables
                 deploySteps:
