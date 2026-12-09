@@ -214,3 +214,9 @@ def viewer(_test_env: Context, security: Security) -> Generator[TestClient]:
 def beheerder(_test_env: Context, security: Security) -> Generator[TestClient]:
     beheerder_uuid: uuid.UUID = _test_env.fixtures.primary_key_uuid(Ref(UserSpec, "beheerder"))
     yield from _client_logged_in_as(security, beheerder_uuid)
+
+
+@pytest.fixture()
+def regisseur(_test_env: Context, security: Security) -> Generator[TestClient]:
+    regisseur_uuid: uuid.UUID = _test_env.fixtures.primary_key_uuid(Ref(UserSpec, "regisseur"))
+    yield from _client_logged_in_as(security, regisseur_uuid)

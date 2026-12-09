@@ -41,7 +41,7 @@ class UserCreateResponse(BaseModel):
 
 
 class CreateUserEndpointContext(BaseEndpointContext):
-    allowed_roles: list[str] = Field(default_factory=list)
+    allowed_roles: dict[str, list[str]] = Field(default_factory=dict)
 
 
 @inject
@@ -56,10 +56,14 @@ def post_create_user_endpoint(
 ) -> UserCreateResponse:
     permission_service.guard_valid_user(Permissions.user_can_create_user, logged_in_user)
 
+    allowed_roles: set[str] = {
+        role for user_role in logged_in_user.Roles for role in context.allowed_roles.get(user_role, [])
+    }
+
     if not object_in.Roles:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "At least one role is required")
 
-    if not set(object_in.Roles) <= set(context.allowed_roles):
+    if not set(object_in.Roles) <= allowed_roles:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid Roles")
 
     same_email_user: UsersTable | None = repository.get_by_email(session, object_in.Email)

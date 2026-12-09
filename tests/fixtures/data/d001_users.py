@@ -47,5 +47,17 @@ def load(col: Collector) -> None:
                 Email="beheerder@pzh.nl",
                 Roles=["Technisch Beheerder"],
             ),
+            UserSpec(
+                key="regisseur",
+                Gebruikersnaam="regisseur",
+                Email="regisseur@pzh.nl",
+                Roles=["Regisseur Omgevingsbeleid"],
+            ),
+            UserSpec(
+                key="publiceerder",
+                Gebruikersnaam="publiceerder",
+                Email="publiceerder@pzh.nl",
+                Roles=["Publiceerder"],
+            ),
         ]
     )

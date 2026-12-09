@@ -115,3 +115,24 @@ def test_create_user_rejected(
 
     # A rejected request must not persist a user.
     assert session.scalar(select(UsersTable).where(UsersTable.Email == payload["Email"])) is None
+
+
+@pytest.mark.parametrize(
+    "client_fixture, roles, expected_status",
+    [
+        pytest.param("regisseur", ["Publiceerder"], 200, id="regisseur_creates_publiceerder"),
+        pytest.param("regisseur", ["Technisch Beheerder"], 400, id="regisseur_creates_beheerder"),
+        pytest.param("regisseur", ["Basic", "Technisch Beheerder"], 400, id="regisseur_creates_mixed_with_beheerder"),
+        pytest.param("beheerder", ["Publiceerder"], 200, id="beheerder_creates_publiceerder"),
+    ],
+)
+def test_create_user_per_logged_in_role(
+    request: FixtureRequest,
+    client_fixture: str,
+    roles: list[str],
+    expected_status: int,
+):
+    test_client: TestClient = request.getfixturevalue(client_fixture)
+
+    response = test_client.post("/users", json=_payload(Roles=roles))
+    assert response.status_code == expected_status, response.text
