@@ -8,8 +8,8 @@
 #        main       →  Dev (automatic) → post-approval Dev → pre-approval, Test
 #        tag v*     →  pre-approval, Acc → post-approval Acc → pre-approval, Prod
 #        release     →  pre-approval, Acc → post-approval Acc → pre-approval, Prod
-#      Per environment: release notes (right after Build) and pre-approval → deploy →
-#      build tag and work item comments → post-approval (see cicd-templates/release-env.yml)
+#      Per environment: pre-approval → deploy → build tag and work item comments →
+#      release notes of the next environment → post-approval (see cicd-templates/release-env.yml in devops)
 #      Approvals are ManualValidation jobs, not environment checks.
 #
 # A release to Acc and Prod starts with a tag (e.g. v1.4.0) on a commit that has
@@ -188,20 +188,28 @@ stages:
                                   echo "DEV BE: $(date -u +%Y-%m-%dT%H:%M:%SZ) | $(Build.SourceBranchName)"
                               displayName: "Log deployment timestamp"
 
-          - template: cicd-templates/approval-job.yml@templates
-            parameters:
-                job: PostApproval
-                dependsOn: Dev
-                displayName: "Post-approval: Dev finished"
-                waitName: "Wait for Dev post-approval"
-                approvers: ${{ variables.approversDev }}
-                allowSelfApproval: true
-                instructions: |
-                    Confirm that Dev is finished for BE, so the build can move on to Test.
+          - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/poc2.0/main') }}:
+                - template: cicd-templates/notes-job.yml@templates
+                  parameters:
+                      env: test
+                      component: BE
+                      dependsOn: Dev
 
-                    Build: $(Build.BuildNumber)
-                    Branch: $(Build.SourceBranchName)
-                    Run: $(System.CollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)
+                - template: cicd-templates/approval-job.yml@templates
+                  parameters:
+                      job: PostApproval
+                      dependsOn: Notes_test
+                      displayName: "Post-approval: Dev finished"
+                      waitName: "Wait for Dev post-approval"
+                      approvers: ${{ variables.approversDev }}
+                      allowSelfApproval: true
+                      instructions: |
+                          Confirm that Dev is finished for BE, so the build can move on to Test.
+                          The release notes of Test are the artifact release-notes-test of this run.
+
+                          Build: $(Build.BuildNumber)
+                          Branch: $(Build.SourceBranchName)
+                          Run: $(System.CollectionUri)$(System.TeamProject)/_build/results?buildId=$(Build.BuildId)
 
     # =========================================================================
     # Test, Acc and Prod
@@ -236,6 +244,7 @@ stages:
                 component: BE
                 environmentPrefix: ${{ variables.environmentPrefix }}
                 approvers: ${{ variables.approversAcc }}
+                nextEnv: prod
                 postApproval: true
                 postApprovers: ${{ variables.approversAcc }}
                 allowSelfApproval: true
