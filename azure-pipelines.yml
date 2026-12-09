@@ -1,0 +1,254 @@
+# =============================================================================
+# azure-pipelines.yml (Omgevingsbeleid-API)
+# Backend pipeline: CI, Dev, Test and release to Acc and Prod
+#
+# Responsibilities of this pipeline:
+#   1. Build (tests, SCA, versioned artifact) on all triggers
+#   2. Deploy its own build:
+#        main       →  Dev (automatic) → Done Dev, Gate → Test
+#        tag v*     →  Gate → Acc → Done Acc, Gate → Prod
+#        release     →  Gate → Acc → Done Acc, Gate → Prod
+#      Per environment: [Done previous environment] → release notes → Gate → deploy →
+#      build tag and work item comments (see cicd-templates/release-env.yml)
+#      Gate and Done are ManualValidation jobs, not environment checks.
+#
+# A release to Acc and Prod starts with a tag (e.g. v1.4.0) on a commit that has
+# been deployed to Test. Merging a branch such as release-30-10-2026 into the branch "release" also starts this release.
+# Every run on main waits at the Done of Dev, the first approval after the
+# automatic Dev deploy: approve only the newest one and ignore the rest,
+# which expire on their own.
+#
+# The environments (<prefix>-Dev/Test/Acc/Prod) are shared with the frontend
+# pipeline, so the deployment history of FE and BE is in one place.
+#
+# Required: Pipeline → Settings → allow scripts access to the OAuth token.
+# =============================================================================
+
+# Temporary: during the PoC the branches carry the prefix poc2.0/. Switch back to
+# "main" and "release" here and in the branch conditions below (search: poc2.0/).
+trigger:
+    branches:
+        include:
+            - "poc2.0/main"
+            - "poc2.0/release"
+    tags:
+        include:
+            - "v*"
+
+resources:
+    repositories:
+        - repository: templates
+          type: git
+          name: Omgevingsbeleid/Omgevingsbeleid-pipelines
+          ref: refs/heads/main
+
+# With multiple runs waiting on the same environment only the newest continues
+# (works together with the Exclusive Lock check on the target environment).
+lockBehavior: runLatest
+
+pool:
+    name: "PZH-Ubuntu-Agent"
+
+variables:
+    pythonVersion: "3.13"
+    projectName: "Omgevingsbeleid-API"
+    projectDir: "app"
+    environmentPrefix: "POC2" # Temp for testing, e.g. POC2 → POC2-Test
+    # Who may approve per environment: Azure DevOps groups (see ManualValidation@1).
+    # Group membership is managed in Azure DevOps, so no people are named here.
+    # The list of an environment applies to its Gate (approval to deploy) and to
+    # the Done after it (approval to start the next environment). Dev has no
+    # Gate, so approversDev only applies to the Done after Dev.
+    approversDev: "Approvers-DEV"
+    approversTest: "Approvers-TEST"
+    approversAcc: "Approvers-ACC"
+    approversProd: "Approvers-PROD"
+
+parameters:
+    - name: deployEnvironment
+      displayName: "Manual Dev-deploy"
+      type: string
+      default: none
+      values: [none, dev]
+    - name: runDBMigration
+      displayName: "Execute database migration"
+      type: boolean
+      default: true
+
+stages:
+    - stage: Build
+      displayName: "Build: validate + artifact"
+      jobs:
+          - job: Package
+            displayName: "Test, scan and deployment package"
+            steps:
+                - checkout: self
+                  clean: true
+
+                - task: UsePythonVersion@0
+                  displayName: "Set Python $(pythonVersion)"
+                  inputs:
+                      versionSpec: "$(pythonVersion)"
+
+                - script: |
+                      set -euo pipefail
+                      python -m pip install --upgrade pip
+                      pip install -r requirements.txt -r requirements-dev.txt
+                  displayName: "Install dependencies"
+
+                - script: |
+                      set -euo pipefail
+                      sudo apt-get update
+                      sudo apt-get install -y libsqlite3-mod-spatialite unixodbc
+                      python -m pytest --cov --cov-report=xml:coverage.xml --junitxml=test-results.xml
+                  displayName: "Run tests"
+
+                - task: PublishTestResults@2
+                  displayName: "Publish test results"
+                  condition: always()
+                  inputs:
+                      testResultsFiles: "test-results.xml"
+                      testRunTitle: "Omgevingsbeleid API: test suite"
+
+                - task: PublishCodeCoverageResults@2
+                  displayName: "Publish coverage"
+                  condition: always()
+                  inputs:
+                      summaryFileLocation: "$(System.DefaultWorkingDirectory)/coverage.xml"
+
+                - script: |
+                      set -euo pipefail
+                      pip install pip-audit
+                      pip-audit -r requirements.txt || true
+                  displayName: "Security scan (SCA: pip-audit)"
+
+                - script: |
+                      set -euo pipefail
+                      # A tag (v1.4.0) carries the version in its name; the release branch has no version.
+                      case "$(Build.SourceBranch)" in
+                        refs/tags/*)          SEMVER="$(Build.SourceBranchName)" ;;
+                        refs/heads/poc2.0/release)   SEMVER="release" ;;
+                        *)                    SEMVER="dev" ;;
+                      esac
+                      echo "##vso[task.setvariable variable=semVer;isOutput=true]$SEMVER"
+                      echo "SemVer: $SEMVER | Build: $(Build.BuildId) | Ref: $(Build.SourceBranch)"
+                  name: versioning
+                  displayName: "Semantic versioning"
+
+                - script: |
+                      set -euo pipefail
+                      mkdir -p package
+                      cp -R $(projectDir) config alembic package/
+                      cp alembic.ini package/
+                      cp pipelines/entrypoint.sh package/
+                      # The migrations run on the App Service, so alembic and mako ship with the runtime requirements.
+                      { cat requirements.txt; grep -iE '^(alembic|mako)==' requirements-dev.txt; } > package/requirements.txt
+                      find package -name __pycache__ -type d -prune -exec rm -rf {} +
+                  displayName: "Assembling deployment package"
+
+                - task: ArchiveFiles@2
+                  displayName: "Creating ZIP-artifact"
+                  inputs:
+                      rootFolderOrFile: "package"
+                      includeRootFolder: false
+                      archiveType: zip
+                      archiveFile: >
+                          $(Build.ArtifactStagingDirectory)/$(projectName)_$(versioning.semVer)_$(Build.BuildId).zip
+                      replaceExistingArchive: true
+
+                - publish: $(Build.ArtifactStagingDirectory)/$(projectName)_$(versioning.semVer)_$(Build.BuildId).zip
+                  artifact: app
+                  displayName: "Publish artifact"
+
+    - stage: Deploy_dev
+      displayName: "Deploy Dev"
+      dependsOn: Build
+      condition: >
+          and(
+            in(dependencies.Build.result, 'Succeeded', 'SucceededWithIssues'),
+            or(
+              eq(variables['Build.SourceBranch'], 'refs/heads/poc2.0/main'),
+              and(eq(variables['Build.Reason'], 'Manual'), eq('${{ parameters.deployEnvironment }}', 'dev'))
+            )
+          )
+      variables:
+          - group: vg-poc-ob-pipeline-variables
+      jobs:
+          - deployment: Dev
+            displayName: "Dev deployment"
+            environment: ${{ variables.environmentPrefix }}-Dev
+            strategy:
+                runOnce:
+                    deploy:
+                        steps:
+                            - template: pipelines/deploy-steps.yml@self
+                              parameters:
+                                  azureSubscription: app-omgevingsbeleid-ont
+                                  webAppName: $(WEBAPP_NAME_DEV)
+                                  runDBMigration: ${{ parameters.runDBMigration }}
+
+                            - script: |
+                                  echo "##vso[build.addbuildtag]deployed-dev-$(date +%Y%m%d)"
+                                  echo "DEV BE: $(date -u +%Y-%m-%dT%H:%M:%SZ) | $(Build.SourceBranchName)"
+                              displayName: "Log deployment timestamp"
+
+    # =========================================================================
+    # Test, Acc and Prod
+    #   main            Dev → Done Dev, Gate → Test
+    #   tag v*, release  Gate → Acc → Done Acc, Gate → Prod
+    # =========================================================================
+
+    # Test follows Dev (Done Dev, then the Test Gate) and is only offered on main.
+    # Per push, approve only the newest run, the rest expires on its own.
+    - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/poc2.0/main') }}:
+          - template: cicd-templates/release-env.yml@templates
+            parameters:
+                env: test
+                previousEnv: dev
+                component: BE
+                environmentPrefix: ${{ variables.environmentPrefix }}
+                approvers: ${{ variables.approversTest }}
+                previousApprovers: ${{ variables.approversDev }}
+                allowSelfApproval: true
+                variableGroup: vg-poc-ob-pipeline-variables
+                deploySteps:
+                    - template: pipelines/deploy-steps.yml@self
+                      parameters:
+                          azureSubscription: app-omgevingsbeleid-tst
+                          webAppName: $(WEBAPP_NAME_TEST)
+                          runDBMigration: ${{ parameters.runDBMigration }}
+
+    # Acc and Prod: a tag (v*) or the release branch. Both skip Test.
+    - ${{ if or(startsWith(variables['Build.SourceBranch'], 'refs/tags/v'), eq(variables['Build.SourceBranch'], 'refs/heads/poc2.0/release')) }}:
+          - template: cicd-templates/release-env.yml@templates
+            parameters:
+                env: acc
+                component: BE
+                environmentPrefix: ${{ variables.environmentPrefix }}
+                approvers: ${{ variables.approversAcc }}
+                allowSelfApproval: true
+                variableGroup: vg-poc-ob-pipeline-variables
+                deploySteps:
+                    - template: pipelines/deploy-steps.yml@self
+                      parameters:
+                          azureSubscription: app-omgevingsbeleid-acc
+                          webAppName: $(WEBAPP_NAME_ACC)
+                          runDBMigration: ${{ parameters.runDBMigration }}
+
+    - ${{ if or(startsWith(variables['Build.SourceBranch'], 'refs/tags/v'), eq(variables['Build.SourceBranch'], 'refs/heads/poc2.0/release')) }}:
+          - template: cicd-templates/release-env.yml@templates
+            parameters:
+                env: prod
+                previousEnv: acc
+                component: BE
+                environmentPrefix: ${{ variables.environmentPrefix }}
+                approvers: ${{ variables.approversProd }}
+                previousApprovers: ${{ variables.approversAcc }}
+                allowSelfApproval: true
+                variableGroup: vg-poc-ob-pipeline-variables
+                deploySteps:
+                    - template: pipelines/deploy-steps.yml@self
+                      parameters:
+                          azureSubscription: app-omgevingsbeleid-rg
+                          webAppName: $(WEBAPP_NAME_PROD)
+                          runDBMigration: ${{ parameters.runDBMigration }}

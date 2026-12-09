@@ -1,0 +1,48 @@
+# =============================================================================
+# pipelines/deploy-steps.yml (API)
+# Deploy steps for one environment. Inserted into the Deploy job by
+# cicd-templates/release-env.yml. The App Service name is passed by the entry
+# pipeline (webAppName, from WEBAPP_NAME_<ENV> in vg-poc-ob-pipeline-variables).
+#
+# App settings: the pipeline sets only the four settings below. All other
+# settings of the App Service (database, secret key, ...) are managed in the
+# portal and are not touched: the deploy only adds or overwrites the named ones.
+#
+# The service connection is a parameter and not a variable, because Azure DevOps
+# must be able to authorize service connections when the pipeline is compiled.
+# =============================================================================
+
+parameters:
+    - name: azureSubscription
+      type: string
+    - name: webAppName
+      type: string
+    - name: runDBMigration
+      type: boolean
+      default: true
+
+steps:
+    - script: rm -rf "$(Pipeline.Workspace)/app"
+      displayName: "Clean artifact workspace"
+
+    - download: current
+      artifact: app
+
+    # Makes the running version visible on the App Service: build ID and short commit.
+    - script: echo "##vso[task.setvariable variable=buildVersion]$(Build.BuildId)-${BUILD_SOURCEVERSION:0:7}"
+      displayName: "Determine build version"
+
+    - task: AzureWebApp@1
+      displayName: "Deploy API to App Service"
+      inputs:
+          azureSubscription: ${{ parameters.azureSubscription }}
+          appType: webAppLinux
+          appName: ${{ parameters.webAppName }}
+          package: "$(Pipeline.Workspace)/app/*.zip"
+          runtimeStack: "PYTHON|3.13"
+          appSettings: >
+              -DB_MIGRATION_TRIGGER ${{ parameters.runDBMigration }}
+              -WEBSITE_RUN_FROM_PACKAGE 0
+              -SCM_DO_BUILD_DURING_DEPLOYMENT true
+              -BUILD_VERSION $(buildVersion)
+          startUpCommand: "bash entrypoint.sh"
