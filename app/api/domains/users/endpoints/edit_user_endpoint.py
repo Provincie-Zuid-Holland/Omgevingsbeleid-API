@@ -29,7 +29,7 @@ class EditUser(BaseModel):
 
 
 class EditUserEndpointContext(BaseEndpointContext):
-    allowed_roles: list[str] = Field(default_factory=list)
+    allowed_roles: dict[str, list[str]] = Field(default_factory=dict)
 
 
 @inject
@@ -44,6 +44,10 @@ def post_edit_user_endpoint(
 ) -> ResponseOK:
     permission_service.guard_valid_user(Permissions.user_can_edit_user, logged_in_user)
 
+    allowed_roles: set[str] = {
+        role for user_role in logged_in_user.Roles for role in context.allowed_roles.get(user_role, [])
+    }
+
     changes: dict = object_in.model_dump(exclude_unset=True)
     if not changes:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Nothing to update")
@@ -51,6 +55,8 @@ def post_edit_user_endpoint(
     user: UsersTable | None = repository.get_by_uuid(session, user_uuid)
     if not user:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "User does not exist")
+
+    roles_before: set[str] = set(user.Roles)
 
     if object_in.Email:
         same_email_user: UsersTable | None = repository.get_by_email(session, object_in.Email)
@@ -75,7 +81,7 @@ def post_edit_user_endpoint(
 
     if not validators.email(user.Email):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid email")
-    if not set(user.Roles) <= set(context.allowed_roles):
+    if not (roles_before | set(user.Roles)) <= allowed_roles:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid Roles")
 
     user_after_dict: dict = user.to_dict_safe()
