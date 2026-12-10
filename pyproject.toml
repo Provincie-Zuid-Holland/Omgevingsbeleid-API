@@ -108,4 +108,4 @@ cache-keys = [{ file = "pyproject.toml" }, { git = { commit = false, tags = true
 package = false
 
 [tool.uv.sources]
-dso = { git = "https://github.com/Provincie-Zuid-Holland/Omgevingsbeleid-DSO.git", tag = "v0.16.0" }
+dso = { git = "https://github.com/Provincie-Zuid-Holland/Omgevingsbeleid-DSO.git", tag = "v0.17.0" }
