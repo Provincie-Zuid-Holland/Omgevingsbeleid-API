@@ -55,12 +55,15 @@ class ValidateModuleRule(ABC):
 class ValidateModuleResult(BaseModel):
     errors: list[ValidateModuleError]
 
+    def has_errors(self) -> bool:
+        return any(error.severity == ValidateModuleSeverity.error for error in self.errors)
+
     @computed_field
     @property
     def status(self) -> str:
-        if not self.errors:
-            return "OK"
-        return "Failed"
+        if self.has_errors():
+            return "Failed"
+        return "OK"
 
 
 class ValidateModuleService:

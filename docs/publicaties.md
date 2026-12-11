@@ -6,8 +6,9 @@ De code staat in `app/api/domains/publications/`, de tabellen in `app/core/table
 samenstellen van de DSO-bestanden zelf gebeurt in de afzonderlijke bibliotheek
 [Omgevingsbeleid-DSO](https://github.com/Provincie-Zuid-Holland/Omgevingsbeleid-DSO).
 
-> De API levert pakketten **niet** zelf aan bij de LVBB. Je downloadt het zip-bestand, levert het aan via het
-> kanaal voor bevoegd gezag en uploadt daarna het resultaatrapport in de API.
+> De API levert pakketten **niet** zelf aan bij de LVBB. Je downloadt het zip-bestand, levert het aan met een apart
+> aanleverproces, zoals VLTrader van Enable-U, en uploadt daarna het resultaatrapport in de API. Hoe dat gaat, staat
+> in de [werkwijze](#werkwijze).
 
 ## Begrippen
 
@@ -40,9 +41,16 @@ samenstellen van de DSO-bestanden zelf gebeurt in de afzonderlijke bibliotheek
    - De validatieregels worden uitgevoerd. Welke dat zijn, stel je in met `validate_rules.publication`, zoals
      beschreven in [Config: `main.yml`](config-main-yml.md#validate_rules).
    - De `dso`-bibliotheek stelt het zip-bestand samen.
-6. Download het zip-bestand en lever het aan.
-7. Upload het rapport (`POST /publication-act-packages/{act_package_id}/report`).
-8. Is het rapport van de definitieve publicatie geslaagd, rond dan de module af (`POST /modules/{module_id}/complete`)
+6. Download het zip-bestand met `GET /publication-act-packages/{act_package_id}/download`.
+7. Lever het zip-bestand aan bij de LVBB. De API doet dit niet zelf, dus hiervoor heb je een apart aanleverproces
+   nodig. De LVBB neemt pakketten alleen aan via Digikoppeling (ebMS 2.0), zoals beschreven in
+   [Aansluiten leveringsverzoek](https://developer.omgevingswet.overheid.nl/publish/pages/180140/bhkv-eto-aansluiten-leveringsverzoek-v0-2_1-1-.pdf)
+   van KOOP.
+   Daarvoor gebruik je software die Digikoppeling ondersteunt. Zuid-Holland gebruikt bijvoorbeeld VLTrader van
+   Enable-U. Dat proces levert het pakket aan en ontvangt het resultaatrapport van de LVBB. Voor een aansluiting op
+   de LVBB neem je contact op met KOOP.
+8. Upload het rapport (`POST /publication-act-packages/{act_package_id}/report`).
+9. Is het rapport van de definitieve publicatie geslaagd, rond dan de module af (`POST /modules/{module_id}/complete`)
    met de inwerkingtredingsdatum als `start_validity`. Zo komt `objects` overeen met het gepubliceerde beleid. Meer
    hierover staat bij [Modules: Afronden](modules.md#afronden).
 

@@ -98,8 +98,8 @@ opnieuw aan met de id van de nieuwe versie om over te stappen.
 
 ## Controles in de module
 
-`POST /modules/{module_id}/validate` controleert onder meer de gebieden. De module kan pas de status Vastgesteld
-krijgen als er geen enkele melding meer is.
+`GET /modules/{module_id}/validate` controleert onder meer de gebieden. De module kan pas de status Vastgesteld
+krijgen als er geen fouten meer zijn. Waarschuwingen houden dat niet tegen.
 
 | Situatie | Melding |
 |---|---|

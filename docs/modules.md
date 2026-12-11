@@ -89,7 +89,9 @@ Bij ieder object in een module hoort een actie, vastgelegd in `module_object_con
 bestaan van het bovenliggende object. Welke regels er zijn en hoe je ze instelt, staat in
 [Config: `main.yml`](config-main-yml.md#validate_rules).
 
-Een module kan alleen de status `Vastgesteld` krijgen als de validatie slaagt.
+Een module kan alleen de status `Vastgesteld` krijgen als de validatie slaagt. Iedere melding heeft een `severity`.
+Alleen meldingen met `error` laten de validatie mislukken. Meldingen met `warning` of `info` staan wel in de lijst,
+maar de `status` blijft dan `OK`.
 
 ## Afronden
 

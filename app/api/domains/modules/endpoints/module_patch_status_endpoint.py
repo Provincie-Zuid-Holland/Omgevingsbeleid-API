@@ -47,7 +47,7 @@ async def post_module_patch_status_endpoint(
 
     if object_in.status == ModuleStatusCode.Vastgesteld:
         result: ValidateModuleResult = await validate_module_runner.run(session, module.module_id)
-        if len(result.errors) > 0:
+        if result.has_errors():
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST, "Please run the module validator, there seems to be a problem."
             )

@@ -245,8 +245,9 @@ die het model niet kent, wordt genegeerd.
 
 ### `act_defaults`
 
-De metadata van de regeling, per documenttype (`omgevingsvisie` of `programma`). De API kopieert `meta_data` naar
-`meta_data` van de act. Dit gebeurt in
+De standaardwaarden voor de metadata van een nieuwe act, per documenttype (`omgevingsvisie` of `programma`). Bij
+`POST /publication-acts` krijgt de act deze waarden als `meta_data` mee. Daarna pas je ze per act aan met
+`POST /publication-acts/{act_id}`. Het inlezen gebeurt in
 [`act_defaults_provider.py`](../app/api/domains/publications/services/act_defaults_provider.py).
 
 ```yaml
