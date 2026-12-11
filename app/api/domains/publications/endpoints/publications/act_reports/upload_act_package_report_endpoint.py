@@ -4,7 +4,6 @@ from typing import Annotated
 
 from dependency_injector.wiring import Provide, inject
 from fastapi import Depends, File, HTTPException, UploadFile, status
-from lxml import etree
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -18,6 +17,7 @@ from app.api.domains.publications.types.enums import (
     PublicationVersionStatus,
     ReportStatusType,
 )
+from app.api.domains.publications.types.lvbb_report import LvbbReport
 from app.api.domains.users.dependencies import depends_current_user_with_permission_curried
 from app.api.permissions import Permissions
 from app.api.utils.pagination import PaginatedQueryResult
@@ -69,23 +69,15 @@ class FileParser:
 
     def _parse_report_xml(self, content: bytes, filename: str) -> PublicationActPackageReportTable:
         try:
-            root = etree.fromstring(content, None)
-
-            # We require these to exists, so we fetch them unsafely. If they do not exists, then the format is wrong and the file should fail
-            main_outcome = root.xpath("//lvbb:uitkomst/text()", namespaces=self._namespaces)[0]
-            sub_delivery_id = root.xpath("//lvbb:verslag/lvbb:idLevering/text()", namespaces=self._namespaces)[0]
-
-            maybe_sub_progress: str = self._xml_get(root, "//lvbb:verslag/lvbb:voortgang/text()")
-            maybe_sub_outcome: str = self._xml_get(root, "//lvbb:verslag/lvbb:uitkomst/text()")
-
-            # This code is used by LVBB to indicate that the publication was a success
-            is_published = root.xpath("//stop:code[text()='DL-0005']", namespaces=self._namespaces)
-            if is_published:
-                maybe_sub_outcome = maybe_sub_outcome or "Received code DL-0005"
+            report = LvbbReport.from_xml(content)
 
             report_status = ReportStatusType.FAILED
-            if main_outcome == "succes":
+            if report.uitkomst == "succes":
                 report_status = ReportStatusType.VALID
+
+            maybe_sub_outcome: str = report.verslag.uitkomst or ""
+            if report.verslag.has_code("DL-0005"):
+                maybe_sub_outcome = maybe_sub_outcome or "Received code DL-0005"
 
             report_table = PublicationActPackageReportTable(
                 id=uuid.uuid4(),
@@ -93,9 +85,10 @@ class FileParser:
                 report_status=report_status,
                 filename=filename,
                 source_document=content.decode("utf-8"),
-                main_outcome=main_outcome,
-                sub_delivery_id=sub_delivery_id,
-                sub_progress=maybe_sub_progress or "",
+                source_report=report.model_dump(mode="json"),
+                main_outcome=report.uitkomst,
+                sub_delivery_id=report.verslag.id_levering,
+                sub_progress=report.verslag.voortgang or "",
                 sub_outcome=maybe_sub_outcome or "",
                 created_date=self._timepoint,
                 created_by_id=self._created_by_id,
@@ -103,12 +96,6 @@ class FileParser:
             return report_table
         except Exception:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Invalid file uploaded for filename: {filename}")
-
-    def _xml_get(self, root, path: str, index: int = 0, default=""):
-        matches = root.xpath(path, namespaces=self._namespaces)
-        if index >= len(matches):
-            return default
-        return matches[index]
 
 
 class EndpointHandler:
@@ -248,7 +235,7 @@ class EndpointHandler:
         environment: PublicationEnvironmentTable = self._act_package.publication_version.publication.environment
         new_state: PublicationEnvironmentStateTable = self._act_package.created_environment_state
 
-        # On success we have to:
+        # On success, we have to:
         # - Activate the new state
         # - Push the new state
         # - Unlock the environment
