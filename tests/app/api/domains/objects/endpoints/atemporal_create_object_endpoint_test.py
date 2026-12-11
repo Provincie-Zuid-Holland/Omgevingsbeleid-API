@@ -16,17 +16,17 @@ async def _get_object(session: AsyncSession, object_type: str, object_id: int) -
     return object_result
 
 
-async def test_creates_atemporal_object(admin: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+async def test_creates_atemporal_object(beheerder: httpx2.AsyncClient, ctx: Context):
     beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
-    response = await admin.post(
+    ambtenaar_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "ambtenaar"))
+    response = await beheerder.post(
         "/verplicht-programma",
         json={
             "title": "New verplicht programma - title",
             "description": "New verplicht programma - description",
             "object_statics": {
-                "owner_1_id": str(admin_uuid),
-                "owner_2_id": str(beheerder_uuid),
+                "owner_1_id": str(beheerder_uuid),
+                "owner_2_id": str(ambtenaar_uuid),
             },
         },
     )

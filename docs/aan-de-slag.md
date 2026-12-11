@@ -73,7 +73,6 @@ voor alle gebruikers `password`.
 
 | E-mail | Rol |
 |---|---|
-| `admin@pzh.nl` | Superuser |
 | `beheerder@pzh.nl` | Technisch Beheerder |
 | `alice@pzh.nl` | Behandelend Ambtenaar |
 | `viewer@pzh.nl` | Portefeuillehouder |
@@ -84,7 +83,7 @@ Een eigen gebruiker maak je aan met de CLI. De rollen en rechten staan beschreve
 [Gebruikers en rechten](gebruikers-en-rechten.md).
 
 ```bash
-uv run python -m app.cmds create-user jij@example.nl "Jouw Naam" Superuser
+uv run python -m app.cmds create-user jij@example.nl "Jouw Naam" "Technisch Beheerder"
 ```
 
 ## 6. Starten

@@ -12,10 +12,10 @@ def _get_ref(ctx: Context, spec: type[Spec], key: str) -> str:
     return str(ctx.f.primary_key_uuid(Ref(spec, key)))
 
 
-async def test_lists_the_publication_acts(admin: httpx2.AsyncClient, ctx: Context):
+async def test_lists_the_publication_acts(beheerder: httpx2.AsyncClient, ctx: Context):
     env_prod = _get_ref(ctx, PublicationEnvironmentSpec, "publication_environment_prod")
     env_pre = _get_ref(ctx, PublicationEnvironmentSpec, "publication_environment_pre")
-    response = await admin.get("/publication-acts")
+    response = await beheerder.get("/publication-acts")
 
     assert response.status_code == 200, response.text
     body = response.json()
@@ -36,12 +36,12 @@ async def test_lists_the_publication_acts(admin: httpx2.AsyncClient, ctx: Contex
     ],
 )
 async def test_filters(
-    admin: httpx2.AsyncClient,
+    beheerder: httpx2.AsyncClient,
     ctx: Context,
     query: str,
     expected_work_other_keys: list[str],
 ):
-    response = await admin.get(f"/publication-acts?{query}")
+    response = await beheerder.get(f"/publication-acts?{query}")
     body = response.json()
 
     assert response.status_code == 200, response.text
@@ -49,9 +49,9 @@ async def test_filters(
     assert response.json()["total"] == len(expected_work_other_keys)
 
 
-async def test_environment_filter(admin: httpx2.AsyncClient, ctx: Context):
+async def test_environment_filter(beheerder: httpx2.AsyncClient, ctx: Context):
     env_prod = _get_ref(ctx, PublicationEnvironmentSpec, "publication_environment_prod")
-    response = await admin.get(f"/publication-acts?environment_id={env_prod}")
+    response = await beheerder.get(f"/publication-acts?environment_id={env_prod}")
 
     assert response.status_code == 200, response.text
     body = response.json()

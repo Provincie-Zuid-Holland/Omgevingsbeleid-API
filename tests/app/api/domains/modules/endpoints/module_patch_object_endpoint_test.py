@@ -23,13 +23,15 @@ async def _fetch_draft(session: AsyncSession, draft_uuid: uuid.UUID) -> ModuleOb
     return draft
 
 
-async def test_patch_adds_a_new_draft_to_the_lineage(admin: httpx2.AsyncClient, ctx: Context):
+async def test_patch_adds_a_new_draft_to_the_lineage(beheerder: httpx2.AsyncClient, ctx: Context):
     previous_draft: ModuleBeleidskeuzeSpec = ctx.f.find(
         Ref(ModuleBeleidskeuzeSpec, "mod_5_beleidskeuze_1_first_entry")
     ).spec
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
 
-    response: Response = await admin.patch("/modules/5/object/beleidskeuze/1", json={"title": "Patched via module 5"})
+    response: Response = await beheerder.patch(
+        "/modules/5/object/beleidskeuze/1", json={"title": "Patched via module 5"}
+    )
 
     assert response.status_code == 200, response.text
     body: dict[str, Any] = response.json()
@@ -42,7 +44,7 @@ async def test_patch_adds_a_new_draft_to_the_lineage(admin: httpx2.AsyncClient, 
     assert new_draft.code == previous_draft.code
     assert new_draft.adjust_on == previous_draft.id
     assert new_draft.title == "Patched via module 5"
-    assert new_draft.modified_by_id == admin_uuid
+    assert new_draft.modified_by_id == beheerder_uuid
     assert_same_datetime(new_draft.modified_date)
 
     all_drafts: list[ModuleObjectsTable] = list(
@@ -58,12 +60,14 @@ async def test_patch_adds_a_new_draft_to_the_lineage(admin: httpx2.AsyncClient, 
     }
 
 
-async def test_fields_left_out_are_copied_from_the_previous_draft(admin: httpx2.AsyncClient, ctx: Context):
+async def test_fields_left_out_are_copied_from_the_previous_draft(beheerder: httpx2.AsyncClient, ctx: Context):
     previous_draft: ModuleBeleidskeuzeSpec = ctx.f.find(
         Ref(ModuleBeleidskeuzeSpec, "mod_5_beleidskeuze_1_first_entry")
     ).spec
 
-    response: Response = await admin.patch("/modules/5/object/beleidskeuze/1", json={"title": "Only the title changes"})
+    response: Response = await beheerder.patch(
+        "/modules/5/object/beleidskeuze/1", json={"title": "Only the title changes"}
+    )
 
     assert response.status_code == 200, response.text
     new_draft: ModuleObjectsTable = await _fetch_draft(ctx.session, uuid.UUID(response.json()["id"]))
@@ -75,8 +79,8 @@ async def test_fields_left_out_are_copied_from_the_previous_draft(admin: httpx2.
     assert new_draft.created_by_id == previous_draft.created_by_id
 
 
-async def test_patch_accepts_a_list_field(admin: httpx2.AsyncClient, ctx: Context):
-    response: Response = await admin.patch("/modules/5/object/beleidskeuze/1", json={"themas": ["natuur", "water"]})
+async def test_patch_accepts_a_list_field(beheerder: httpx2.AsyncClient, ctx: Context):
+    response: Response = await beheerder.patch("/modules/5/object/beleidskeuze/1", json={"themas": ["natuur", "water"]})
 
     assert response.status_code == 200, response.text
     new_draft: ModuleObjectsTable = await _fetch_draft(ctx.session, uuid.UUID(response.json()["id"]))
@@ -91,7 +95,7 @@ async def test_patch_accepts_a_list_field(admin: httpx2.AsyncClient, ctx: Contex
     ],
 )
 async def test_title_is_cached_on_the_static_only_without_a_live_version(
-    admin: httpx2.AsyncClient,
+    beheerder: httpx2.AsyncClient,
     ctx: Context,
     fixture_key: str,
     lineage_id: int,
@@ -105,15 +109,19 @@ async def test_title_is_cached_on_the_static_only_without_a_live_version(
     object_static.cached_title = "Title before the patch"
     await ctx.session.flush()
 
-    response: Response = await admin.patch(f"/modules/5/object/beleidskeuze/{lineage_id}", json={"title": new_title})
+    response: Response = await beheerder.patch(
+        f"/modules/5/object/beleidskeuze/{lineage_id}", json={"title": new_title}
+    )
 
     assert response.status_code == 200, response.text
     await ctx.session.refresh(object_static)
     assert object_static.cached_title == (new_title if expect_cached_title else "Title before the patch")
 
 
-async def test_hierarchy_code_can_be_changed(admin: httpx2.AsyncClient, ctx: Context):
-    response: Response = await admin.patch("/modules/5/object/beleidskeuze/1", json={"hierarchy_code": "beleidsdoel-2"})
+async def test_hierarchy_code_can_be_changed(beheerder: httpx2.AsyncClient, ctx: Context):
+    response: Response = await beheerder.patch(
+        "/modules/5/object/beleidskeuze/1", json={"hierarchy_code": "beleidsdoel-2"}
+    )
 
     assert response.status_code == 200, response.text
     new_draft: ModuleObjectsTable = await _fetch_draft(ctx.session, uuid.UUID(response.json()["id"]))
@@ -139,8 +147,8 @@ async def test_hierarchy_code_can_be_changed(admin: httpx2.AsyncClient, ctx: Con
         pytest.param(["not-a-real-role"], 422, id="invalid-role"),
     ],
 )
-async def test_roles_validation(admin: httpx2.AsyncClient, ctx: Context, roles: list[str], expected_status: int):
-    response: Response = await admin.patch("/modules/5/object/maatregel/1", json={"roles": roles})
+async def test_roles_validation(beheerder: httpx2.AsyncClient, ctx: Context, roles: list[str], expected_status: int):
+    response: Response = await beheerder.patch("/modules/5/object/maatregel/1", json={"roles": roles})
 
     assert response.status_code == expected_status, response.text
     if expected_status >= 300:
@@ -168,8 +176,8 @@ async def test_roles_validation(admin: httpx2.AsyncClient, ctx: Context, roles: 
         ),
     ],
 )
-async def test_invalid_body_returns_422(admin: httpx2.AsyncClient, payload: dict[str, Any], invalid_field: str):
-    response: Response = await admin.patch("/modules/5/object/beleidskeuze/1", json=payload)
+async def test_invalid_body_returns_422(beheerder: httpx2.AsyncClient, payload: dict[str, Any], invalid_field: str):
+    response: Response = await beheerder.patch("/modules/5/object/beleidskeuze/1", json=payload)
 
     assert response.status_code == 422, response.text
     assert invalid_field in {error["loc"][-1] for error in response.json()["detail"]}
@@ -186,9 +194,9 @@ async def test_invalid_body_returns_422(admin: httpx2.AsyncClient, payload: dict
     ],
 )
 async def test_target_codes_accepts_vigerend_and_own_module_codes(
-    admin: httpx2.AsyncClient, ctx: Context, target_codes: list[str]
+    beheerder: httpx2.AsyncClient, ctx: Context, target_codes: list[str]
 ):
-    response: Response = await admin.patch(
+    response: Response = await beheerder.patch(
         "/modules/5/object/gebiedsaanwijzing/510", json={"target_codes": target_codes}
     )
 
@@ -210,9 +218,9 @@ async def test_target_codes_accepts_vigerend_and_own_module_codes(
     ],
 )
 async def test_target_codes_rejects_codes_not_usable_in_the_module(
-    admin: httpx2.AsyncClient, target_codes: list[str], invalid_codes: list[str]
+    beheerder: httpx2.AsyncClient, target_codes: list[str], invalid_codes: list[str]
 ):
-    response: Response = await admin.patch(
+    response: Response = await beheerder.patch(
         "/modules/5/object/gebiedsaanwijzing/510", json={"target_codes": target_codes}
     )
 
@@ -238,13 +246,13 @@ async def test_target_codes_rejects_codes_not_usable_in_the_module(
     ],
 )
 async def test_target_codes_are_scoped_to_the_patched_module(
-    admin: httpx2.AsyncClient,
+    beheerder: httpx2.AsyncClient,
     module_id: int,
     lineage_id: int,
     target_codes: list[str],
     expected_status: int,
 ):
-    response: Response = await admin.patch(
+    response: Response = await beheerder.patch(
         f"/modules/{module_id}/object/gebiedsaanwijzing/{lineage_id}", json={"target_codes": target_codes}
     )
 
@@ -260,9 +268,9 @@ async def test_target_codes_are_scoped_to_the_patched_module(
     ],
 )
 async def test_target_codes_rejects_invalid_values(
-    admin: httpx2.AsyncClient, target_codes: list[str] | None, expected_message: str
+    beheerder: httpx2.AsyncClient, target_codes: list[str] | None, expected_message: str
 ):
-    response: Response = await admin.patch(
+    response: Response = await beheerder.patch(
         "/modules/5/object/gebiedsaanwijzing/510", json={"target_codes": target_codes}
     )
 
@@ -272,34 +280,36 @@ async def test_target_codes_rejects_invalid_values(
     assert expected_message in errors[0]["msg"]
 
 
-async def test_lineage_outside_the_module_returns_404(admin: httpx2.AsyncClient):
-    response: Response = await admin.patch("/modules/5/object/beleidskeuze/3", json={"title": "Not in this module"})
+async def test_lineage_outside_the_module_returns_404(beheerder: httpx2.AsyncClient):
+    response: Response = await beheerder.patch("/modules/5/object/beleidskeuze/3", json={"title": "Not in this module"})
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Module object niet gevonden"
 
 
-async def test_empty_body_returns_400(admin: httpx2.AsyncClient):
-    response: Response = await admin.patch("/modules/5/object/beleidskeuze/1", json={})
+async def test_empty_body_returns_400(beheerder: httpx2.AsyncClient):
+    response: Response = await beheerder.patch("/modules/5/object/beleidskeuze/1", json={})
 
     assert response.status_code == 400
     assert response.json()["detail"] == "Niets om aan te passen"
 
 
-async def test_unknown_lineage_returns_404(admin: httpx2.AsyncClient):
-    response: Response = await admin.patch("/modules/5/object/beleidskeuze/999999", json={"title": "Does not exist"})
+async def test_unknown_lineage_returns_404(beheerder: httpx2.AsyncClient):
+    response: Response = await beheerder.patch(
+        "/modules/5/object/beleidskeuze/999999", json={"title": "Does not exist"}
+    )
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Object static niet gevonden"
 
 
-async def test_locked_module_returns_400(admin: httpx2.AsyncClient, ctx: Context):
+async def test_locked_module_returns_400(beheerder: httpx2.AsyncClient, ctx: Context):
     module: ModuleTable | None = await ctx.session.get(ModuleTable, 5)
     assert module
     module.temporary_locked = True
     await ctx.session.flush()
 
-    response: Response = await admin.patch("/modules/5/object/beleidskeuze/1", json={"title": "Locked out"})
+    response: Response = await beheerder.patch("/modules/5/object/beleidskeuze/1", json={"title": "Locked out"})
 
     assert response.status_code == 400
     assert response.json()["detail"] == "The module is locked"
@@ -312,8 +322,10 @@ async def test_locked_module_returns_400(admin: httpx2.AsyncClient, ctx: Context
         pytest.param(999999, "Module niet gevonden", id="unknown"),
     ],
 )
-async def test_inaccessible_module_returns_404(admin: httpx2.AsyncClient, module_id: int, detail: str):
-    response: Response = await admin.patch(f"/modules/{module_id}/object/beleidskeuze/1", json={"title": "Not allowed"})
+async def test_inaccessible_module_returns_404(beheerder: httpx2.AsyncClient, module_id: int, detail: str):
+    response: Response = await beheerder.patch(
+        f"/modules/{module_id}/object/beleidskeuze/1", json={"title": "Not allowed"}
+    )
 
     assert response.status_code == 404
     assert response.json()["detail"] == detail
@@ -325,7 +337,7 @@ async def test_inaccessible_module_returns_404(admin: httpx2.AsyncClient, module
         pytest.param("client", 401, "Not authenticated", id="unauthenticated"),
         pytest.param("viewer", 403, "Invalid user role", id="role-without-permission"),
         pytest.param("manager_of_module_4", 403, "Invalid user role", id="role-without-permission-and-not-owner"),
-        pytest.param("admin", 200, None, id="role-with-permission"),
+        pytest.param("beheerder", 200, None, id="role-with-permission"),
     ],
 )
 async def test_permission_matrix(

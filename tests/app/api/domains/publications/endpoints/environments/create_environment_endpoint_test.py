@@ -25,9 +25,9 @@ def _payload(**overrides) -> dict:
     return payload
 
 
-async def test_creates_an_environment_and_it_is_persisted_in_db(admin: httpx2.AsyncClient, session: AsyncSession):
+async def test_creates_an_environment_and_it_is_persisted_in_db(beheerder: httpx2.AsyncClient, session: AsyncSession):
     payload: dict = _payload()
-    response = await admin.post("/publication-environments", json=payload)
+    response = await beheerder.post("/publication-environments", json=payload)
 
     assert response.status_code == 200, response.text
     row: PublicationEnvironmentTable | None = await session.get(
@@ -42,9 +42,9 @@ async def test_creates_an_environment_and_it_is_persisted_in_db(admin: httpx2.As
 
 
 async def test_creates_an_environment_with_state_gets_an_active_initial_state(
-    admin: httpx2.AsyncClient, session: AsyncSession
+    beheerder: httpx2.AsyncClient, session: AsyncSession
 ):
-    response = await admin.post("/publication-environments", json=_payload(has_state=True))
+    response = await beheerder.post("/publication-environments", json=_payload(has_state=True))
 
     assert response.status_code == 200, response.text
     row: PublicationEnvironmentTable | None = await session.get(
@@ -70,15 +70,15 @@ async def test_creates_an_environment_with_state_gets_an_active_initial_state(
         {"title": "ab"},
     ],
 )
-async def test_create_environment_rejects_invalid_input(admin: httpx2.AsyncClient, overrides: dict):
-    response = await admin.post("/publication-environments", json=_payload(**overrides))
+async def test_create_environment_rejects_invalid_input(beheerder: httpx2.AsyncClient, overrides: dict):
+    response = await beheerder.post("/publication-environments", json=_payload(**overrides))
 
     assert response.status_code == 422, response.text
 
 
-async def test_create_environment_requires_code(admin: httpx2.AsyncClient):
+async def test_create_environment_requires_code(beheerder: httpx2.AsyncClient):
     payload: dict = _payload()
     del payload["code"]
-    response = await admin.post("/publication-environments", json=payload)
+    response = await beheerder.post("/publication-environments", json=payload)
 
     assert response.status_code == 422, response.text

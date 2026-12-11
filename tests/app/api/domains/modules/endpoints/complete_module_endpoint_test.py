@@ -55,25 +55,25 @@ async def _get_objects(session: AsyncSession, module_object_ids: list[uuid.UUID]
     ],
 )
 async def test_completes_the_module(
-    admin: httpx2.AsyncClient, ctx: Context, module_id: int, start_validity: datetime | None
+    beheerder: httpx2.AsyncClient, ctx: Context, module_id: int, start_validity: datetime | None
 ):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
     payload: dict = {}
     if start_validity:
         payload["start_validity"] = start_validity.isoformat()
-    response = await admin.post(f"/modules/{module_id}/complete", json=payload)
+    response = await beheerder.post(f"/modules/{module_id}/complete", json=payload)
 
     assert response.status_code == 200, response.text
     assert response.json()["message"] == "OK"
 
     latest_status: ModuleStatusHistoryTable = await _latest_status(ctx.session, module_id)
     assert latest_status.status == "Module afgerond"
-    assert latest_status.created_by_id == admin_uuid
+    assert latest_status.created_by_id == beheerder_uuid
 
     module: ModuleTable = await _get_module(ctx.session, module_id)
     assert module.closed is True
     assert module.successful is True
-    assert module.modified_by_id == admin_uuid
+    assert module.modified_by_id == beheerder_uuid
 
     module_objects_db: list[ModuleObjectsTable] = await _get_module_objects(ctx.session, module_id)
     module_object_ids: set[uuid.UUID] = {obj.id for obj in module_objects_db}
@@ -84,8 +84,10 @@ async def test_completes_the_module(
     assert {obj.start_validity.replace(tzinfo=UTC) for obj in objects_db} == {expected_start_validity}
 
 
-async def test_completes_the_module_fails_because_module_is_not_vastgesteld(admin: httpx2.AsyncClient, ctx: Context):
+async def test_completes_the_module_fails_because_module_is_not_vastgesteld(
+    beheerder: httpx2.AsyncClient, ctx: Context
+):
     module_id: int = 7
-    response = await admin.post(f"/modules/{module_id}/complete", json={})
+    response = await beheerder.post(f"/modules/{module_id}/complete", json={})
     assert response.status_code == 400, response.text
     assert response.json()["detail"] == "Alleen modules met status Vastgesteld kunnen worden afgesloten"

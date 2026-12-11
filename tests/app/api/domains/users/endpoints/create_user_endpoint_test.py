@@ -28,8 +28,8 @@ def _payload(**overrides) -> dict:
     return payload
 
 
-async def test_create_user_success(admin: httpx2.AsyncClient, session: AsyncSession, security: Security):
-    response = await admin.post("/users", json=_payload())
+async def test_create_user_success(beheerder: httpx2.AsyncClient, session: AsyncSession, security: Security):
+    response = await beheerder.post("/users", json=_payload())
     assert response.status_code == 200, response.text
 
     body = response.json()
@@ -50,27 +50,27 @@ async def test_create_user_success(admin: httpx2.AsyncClient, session: AsyncSess
     assert (await security.verify_password(body["password"], row.password_hashed)) is True
 
 
-async def test_create_user_writes_changelog_without_password(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.post("/users", json=_payload(name="Logged", email="logged@pzh.nl"))
+async def test_create_user_writes_changelog_without_password(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.post("/users", json=_payload(name="Logged", email="logged@pzh.nl"))
     assert response.status_code == 200, response.text
 
-    admin_id: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+    beheerder_id: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
     change_log: ChangeLogTable | None = await ctx.session.scalar(
         select(ChangeLogTable)
         .where(ChangeLogTable.action_type == "create_user")
         .order_by(desc(ChangeLogTable.created_date))
     )
     assert change_log is not None
-    assert change_log.created_by_id == admin_id
+    assert change_log.created_by_id == beheerder_id
     assert "password" not in (change_log.after or "")
     assert "password_hashed" not in (change_log.after or "")
 
 
-async def test_create_user_duplicate_email(admin: httpx2.AsyncClient, session: AsyncSession):
-    first = await admin.post("/users", json=_payload(name="Original", email="dup@pzh.nl"))
+async def test_create_user_duplicate_email(beheerder: httpx2.AsyncClient, session: AsyncSession):
+    first = await beheerder.post("/users", json=_payload(name="Original", email="dup@pzh.nl"))
     assert first.status_code == 200, first.text
 
-    second = await admin.post("/users", json=_payload(name="Duplicate", email="dup@pzh.nl"))
+    second = await beheerder.post("/users", json=_payload(name="Duplicate", email="dup@pzh.nl"))
     assert second.status_code == 422
     assert second.json()["detail"] == "Email already in use"
 
@@ -86,17 +86,21 @@ async def test_create_user_duplicate_email(admin: httpx2.AsyncClient, session: A
         pytest.param("client", _payload(email="anon@pzh.nl"), 401, "Not authenticated", id="unauthenticated"),
         # Ambtenaar lacks `user_can_create_user`.
         pytest.param("ambtenaar", _payload(email="forbidden@pzh.nl"), 403, "Invalid user role", id="no_permission"),
-        # "Superuser" is not in the resolver's allowed_roles.
+        # "Technisch Beheerder" is not in the resolver's allowed_roles.
         pytest.param(
-            "admin", _payload(email="wrongrole@pzh.nl", roles=["Superuser"]), 422, "Invalid Roles", id="disallowed_role"
+            "beheerder",
+            _payload(email="wrongrole@pzh.nl", roles=["Technisch Beheerder"]),
+            422,
+            "Invalid Roles",
+            id="disallowed_role",
         ),
         # Roles must not be empty.
         pytest.param(
-            "admin", _payload(email="noroles@pzh.nl", roles=[]), 422, "At least one role is required", id="no_roles"
+            "beheerder", _payload(email="noroles@pzh.nl", roles=[]), 422, "At least one role is required", id="no_roles"
         ),
         # Body validation
-        pytest.param("admin", _payload(email="not-an-email"), 422, None, id="invalid_email"),
-        pytest.param("admin", _payload(name="ab", email="short@pzh.nl"), 422, None, id="short_username"),
+        pytest.param("beheerder", _payload(email="not-an-email"), 422, None, id="invalid_email"),
+        pytest.param("beheerder", _payload(name="ab", email="short@pzh.nl"), 422, None, id="short_username"),
     ],
 )
 async def test_create_user_rejected(

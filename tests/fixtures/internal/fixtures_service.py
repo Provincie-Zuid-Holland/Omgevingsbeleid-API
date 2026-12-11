@@ -77,8 +77,8 @@ class FixturesService:
         for source in sources:
             collector.at(DATETIME_T0)
             with collector.with_defaults(
-                created_by_id=collector.ref(UserSpec, "admin"),
-                modified_by_id=collector.ref(UserSpec, "admin"),
+                created_by_id=collector.ref(UserSpec, "beheerder"),
+                modified_by_id=collector.ref(UserSpec, "beheerder"),
             ):
                 source(collector)
 

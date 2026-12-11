@@ -20,7 +20,7 @@ API-documentatie op `/docs`. Hoe dat werkt, staat in [Werken in de Swagger UI](#
 
 ## Vooraf
 
-Je hebt een gebruiker nodig met de rol **Technisch Beheerder** of **Superuser**, want alleen die rollen mogen een
+Je hebt een gebruiker nodig met de rol **Technisch Beheerder**, want alleen die rol mag een
 environment aanmaken. Zo'n gebruiker maak je aan met de CLI, zoals beschreven in
 [Gebruikers en rechten](gebruikers-en-rechten.md#de-eerste-gebruiker-aanmaken).
 

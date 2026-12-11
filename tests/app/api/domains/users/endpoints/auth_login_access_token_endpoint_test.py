@@ -7,23 +7,25 @@ from tests.fixtures.internal.types import Ref
 
 
 async def test_login_returns_a_token_for_the_user(client: httpx2.AsyncClient, ctx: Context):
-    admin = ctx.f.find(Ref(UserSpec, "admin")).spec
+    beheerder = ctx.f.find(Ref(UserSpec, "beheerder")).spec
 
-    response = await client.post("/login/access-token", data={"username": admin.email, "password": DEFAULT_PASSWORD})
+    response = await client.post(
+        "/login/access-token", data={"username": beheerder.email, "password": DEFAULT_PASSWORD}
+    )
 
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["token_type"] == "bearer"
-    assert body["identifier"]["id"] == str(admin.id)
+    assert body["identifier"]["id"] == str(beheerder.id)
 
-    user = await client.get(f"/users/{admin.id}", headers={"Authorization": f"Bearer {body['access_token']}"})
+    user = await client.get(f"/users/{beheerder.id}", headers={"Authorization": f"Bearer {body['access_token']}"})
     assert user.status_code == 200, user.text
 
 
 @pytest.mark.parametrize(
     "username, password",
     [
-        pytest.param("admin@pzh.nl", "wrong-password", id="wrong-password"),
+        pytest.param("beheerder@pzh.nl", "wrong-password", id="wrong-password"),
         pytest.param("nobody@pzh.nl", DEFAULT_PASSWORD, id="unknown-user"),
     ],
 )

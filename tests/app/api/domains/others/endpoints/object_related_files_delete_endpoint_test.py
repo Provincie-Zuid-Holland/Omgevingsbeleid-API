@@ -9,22 +9,22 @@ from tests.fixtures.internal.spec.object_related_file_spec import ObjectRelatedF
 from tests.fixtures.internal.types import Ref
 
 
-async def test_deletes_a_file_and_it_no_longer_appears_in_the_list(admin: httpx2.AsyncClient, ctx: Context):
+async def test_deletes_a_file_and_it_no_longer_appears_in_the_list(beheerder: httpx2.AsyncClient, ctx: Context):
     file_uuid = ctx.f.primary_key_uuid(Ref(ObjectRelatedFileSpec, "bd1_file1"))
 
-    response = await admin.delete(
+    response = await beheerder.delete(
         "/beleidsdoel/1/object-related-files/delete", params={"related_file_uuid": str(file_uuid)}
     )
 
     assert response.status_code == 200, response.text
     assert response.json()["message"] == "OK"
 
-    listed = (await admin.get("/beleidsdoel/1/object-related-files")).json()
+    listed = (await beheerder.get("/beleidsdoel/1/object-related-files")).json()
     assert str(file_uuid) not in [r["id"] for r in listed]
 
 
-async def test_unknown_uuid_returns_404(admin: httpx2.AsyncClient):
-    response = await admin.delete(
+async def test_unknown_uuid_returns_404(beheerder: httpx2.AsyncClient):
+    response = await beheerder.delete(
         "/beleidsdoel/1/object-related-files/delete", params={"related_file_uuid": str(uuid.uuid4())}
     )
 
@@ -38,7 +38,7 @@ async def test_unknown_uuid_returns_404(admin: httpx2.AsyncClient):
         pytest.param("client", 401, "Not authenticated", id="unauthenticated"),
         pytest.param("ambtenaar", 403, "Invalid user role", id="role-without-permission"),
         pytest.param("owner_1", 200, None, id="owner-via-whitelist"),
-        pytest.param("admin", 200, None, id="role-with-permission"),
+        pytest.param("beheerder", 200, None, id="role-with-permission"),
     ],
 )
 async def test_delete_permission_matrix(

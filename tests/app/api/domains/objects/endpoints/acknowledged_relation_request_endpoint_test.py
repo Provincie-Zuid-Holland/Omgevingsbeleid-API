@@ -37,9 +37,9 @@ async def _get_relation(ctx: Context, from_code: str, to_code: str) -> Acknowled
     return relations[0]
 
 
-async def test_adds_acknowledged_relations_to_another_object(admin: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
-    response = await admin.post(
+async def test_adds_acknowledged_relations_to_another_object(beheerder: httpx2.AsyncClient, ctx: Context):
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
+    response = await beheerder.post(
         "/beleidskeuze/acknowledged-relations/1", json=_payload(8, "beleidskeuze", "Testing purpose")
     )
 
@@ -56,14 +56,14 @@ async def test_adds_acknowledged_relations_to_another_object(admin: httpx2.Async
     assert relation_after.to_explanation == ""
     assert relation_after.is_acknowledged is False
     assert relation_after.modified_date.replace(tzinfo=UTC) == datetime(2026, 1, 1, tzinfo=UTC)
-    assert relation_after.modified_by_id == admin_uuid
+    assert relation_after.modified_by_id == beheerder_uuid
     assert relation_after.from_acknowledged.replace(tzinfo=UTC) == datetime(2026, 1, 1, tzinfo=UTC)
     assert relation_after.from_explanation == "Testing purpose"
 
 
-async def test_stores_the_sides_sorted_by_code(admin: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
-    response = await admin.post(
+async def test_stores_the_sides_sorted_by_code(beheerder: httpx2.AsyncClient, ctx: Context):
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
+    response = await beheerder.post(
         "/beleidskeuze/acknowledged-relations/8", json=_payload(1, "beleidskeuze", "Testing purpose")
     )
 
@@ -73,20 +73,22 @@ async def test_stores_the_sides_sorted_by_code(admin: httpx2.AsyncClient, ctx: C
     relation: AcknowledgedRelationsTable = await _get_relation(ctx, "beleidskeuze-1", "beleidskeuze-8")
     assert relation.version == 1
     assert relation.requested_by_code == "beleidskeuze-8"
-    assert relation.created_by_id == admin_uuid
+    assert relation.created_by_id == beheerder_uuid
     assert relation.created_date.replace(tzinfo=UTC) == datetime(2026, 1, 1, tzinfo=UTC)
     assert relation.to_acknowledged.replace(tzinfo=UTC) == datetime(2026, 1, 1, tzinfo=UTC)
-    assert relation.to_acknowledged_by_uuid == admin_uuid
+    assert relation.to_acknowledged_by_uuid == beheerder_uuid
     assert relation.to_explanation == "Testing purpose"
     assert relation.from_acknowledged is None
     assert relation.from_acknowledged_by_uuid is None
 
 
-async def test_approves_the_existing_request_of_the_other_side(admin: httpx2.AsyncClient, ctx: Context):
+async def test_approves_the_existing_request_of_the_other_side(beheerder: httpx2.AsyncClient, ctx: Context):
     other = ctx.f.find(Ref(AcknowledgedRelationSpec, "beleidskeuze_1_beleidskeuze_2_pending")).spec
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
 
-    response = await admin.post("/beleidskeuze/acknowledged-relations/2", json=_payload(1, "beleidskeuze", "Agreed"))
+    response = await beheerder.post(
+        "/beleidskeuze/acknowledged-relations/2", json=_payload(1, "beleidskeuze", "Agreed")
+    )
 
     assert response.status_code == 200, response.text
     assert response.json()["message"] == "Updated existing request"
@@ -96,10 +98,10 @@ async def test_approves_the_existing_request_of_the_other_side(admin: httpx2.Asy
     assert relation.requested_by_code == other.requested_by_code
     assert relation.is_acknowledged is True
     assert relation.to_acknowledged.replace(tzinfo=UTC) == datetime(2026, 1, 1, tzinfo=UTC)
-    assert relation.to_acknowledged_by_uuid == admin_uuid
+    assert relation.to_acknowledged_by_uuid == beheerder_uuid
     assert relation.to_explanation == "Agreed"
     assert relation.modified_date.replace(tzinfo=UTC) == datetime(2026, 1, 1, tzinfo=UTC)
-    assert relation.modified_by_id == admin_uuid
+    assert relation.modified_by_id == beheerder_uuid
     assert relation.from_acknowledged.replace(tzinfo=UTC) == other.from_acknowledged
     assert relation.from_explanation == other.from_explanation
 
@@ -112,11 +114,11 @@ async def test_approves_the_existing_request_of_the_other_side(admin: httpx2.Asy
     ],
 )
 async def test_existing_relation_returns_409_old(
-    admin: httpx2.AsyncClient, ctx: Context, fixture_key: str, lineage_id: int, object_id: int
+    beheerder: httpx2.AsyncClient, ctx: Context, fixture_key: str, lineage_id: int, object_id: int
 ):
     other = ctx.f.find(Ref(AcknowledgedRelationSpec, fixture_key)).spec
 
-    response = await admin.post(
+    response = await beheerder.post(
         f"/beleidskeuze/acknowledged-relations/{lineage_id}",
         json=_payload(object_id, "beleidskeuze", "Testing purpose"),
     )
@@ -128,8 +130,8 @@ async def test_existing_relation_returns_409_old(
     assert relation.to_explanation == other.to_explanation
 
 
-async def test_existing_relation_returns_409(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.post(
+async def test_existing_relation_returns_409(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.post(
         "/beleidskeuze/acknowledged-relations/1",
         json=_payload(2, "beleidskeuze", "Testing purpose"),
     )
@@ -145,11 +147,11 @@ async def test_existing_relation_returns_409(admin: httpx2.AsyncClient, ctx: Con
         pytest.param("beleidskeuze_1_beleidskeuze_4_deleted", id="deleted"),
     ],
 )
-async def test_inactive_relation_creates_a_new_version(admin: httpx2.AsyncClient, ctx: Context, fixture_key: str):
+async def test_inactive_relation_creates_a_new_version(beheerder: httpx2.AsyncClient, ctx: Context, fixture_key: str):
     other = ctx.f.find(Ref(AcknowledgedRelationSpec, fixture_key)).spec
     _, other_object_id = other.to_code.split("-")
 
-    response = await admin.post(
+    response = await beheerder.post(
         "/beleidskeuze/acknowledged-relations/1",
         json=_payload(int(other_object_id), "beleidskeuze", "Second attempt"),
     )
@@ -161,8 +163,8 @@ async def test_inactive_relation_creates_a_new_version(admin: httpx2.AsyncClient
     assert [relation.version for relation in relations] == [1, 2]
 
 
-async def test_invalid_object_type_returns_400(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.post(
+async def test_invalid_object_type_returns_400(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.post(
         "/beleidskeuze/acknowledged-relations/1", json=_payload(1, "beleidsdoel", "Testing purpose")
     )
 

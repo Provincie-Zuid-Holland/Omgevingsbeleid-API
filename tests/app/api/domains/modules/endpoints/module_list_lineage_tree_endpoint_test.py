@@ -3,8 +3,8 @@ import httpx2
 from tests.conftest import Context
 
 
-async def test_lists_all_versions_of_the_lineage_latest_first(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.get("/modules/1/object/beleidsdoel/1")
+async def test_lists_all_versions_of_the_lineage_latest_first(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.get("/modules/1/object/beleidsdoel/1")
 
     assert response.status_code == 200, response.text
     body = response.json()

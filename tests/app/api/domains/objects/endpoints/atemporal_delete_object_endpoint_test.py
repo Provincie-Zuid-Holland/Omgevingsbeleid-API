@@ -19,11 +19,11 @@ async def _get_object(session: AsyncSession, object_type: str, object_id: int) -
     return object_result
 
 
-async def test_deletes_atemporal_object(admin: httpx2.AsyncClient, ctx: Context):
+async def test_deletes_atemporal_object(beheerder: httpx2.AsyncClient, ctx: Context):
     object_before = await _get_object(ctx.session, "verplicht_programma", 1)
     assert object_before.end_validity is None
 
-    response = await admin.delete("/verplicht-programma/1")
+    response = await beheerder.delete("/verplicht-programma/1")
 
     assert response.status_code == 200, response.text
     assert response.json()["message"] == "OK"
@@ -33,14 +33,14 @@ async def test_deletes_atemporal_object(admin: httpx2.AsyncClient, ctx: Context)
 
     # TODO this will trigger an error, because end_validity from db doesn't have timezone info
     #
-    # response = await admin.delete("/verplicht-programma/1")
+    # response = await beheerder.delete("/verplicht-programma/1")
     #
     # assert response.status_code == 400, response.text
     # assert response.json()["detail"] == "Object is already deleted"
 
 
-async def test_deletes_atemporal_object_object_not_existing(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.delete("/verplicht-programma/9999")
+async def test_deletes_atemporal_object_object_not_existing(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.delete("/verplicht-programma/9999")
 
     assert response.status_code == 404, response.text
     assert response.json()["detail"] == "Object not found"

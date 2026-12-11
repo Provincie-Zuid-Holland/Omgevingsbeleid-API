@@ -39,7 +39,7 @@ curl http://127.0.0.1:8000/health
 Een nieuwe database bevat nog geen gebruikers. De eerste beheerder maak je aan met de CLI:
 
 ```bash
-make prod-create-user args='beheer@jouw-organisatie.nl "Naam Beheerder" Superuser'
+make prod-create-user args='beheer@jouw-organisatie.nl "Naam Beheerder" "Technisch Beheerder"'
 ```
 
 Meer over rollen staat in [Gebruikers en rechten](gebruikers-en-rechten.md).

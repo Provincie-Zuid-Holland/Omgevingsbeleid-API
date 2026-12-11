@@ -18,8 +18,8 @@ async def test_returns_object_valid_count_for_logged_in_ambtenaar(ambtenaar: htt
     ]
 
 
-async def test_returns_object_valid_count_for_logged_in_admin(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.get("/objects/valid/count")
+async def test_returns_object_valid_count_for_logged_in_admin(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.get("/objects/valid/count")
     assert response.status_code == 200, response.text
     body = response.json()
     assert body == []

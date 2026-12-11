@@ -40,7 +40,7 @@ De volgende fixtures zijn in tests beschikbaar:
 | Fixture | Omschrijving |
 |---|---|
 | `client` | HTTP-client zonder login |
-| `admin`, `beheerder`, `ambtenaar`, `viewer`, `owner_1`, `owner_3`, `manager_of_module_4` | HTTP-client, ingelogd als de betreffende testgebruiker |
+| `beheerder`, `ambtenaar`, `viewer`, `owner_1`, `owner_3`, `manager_of_module_4` | HTTP-client, ingelogd als de betreffende testgebruiker |
 | `session` | De `AsyncSession` van de test |
 | `ctx` | Context met onder meer de testdata (`ctx.f`) |
 

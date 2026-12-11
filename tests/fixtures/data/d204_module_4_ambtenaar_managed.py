@@ -11,8 +11,8 @@ def load(col: Collector) -> None:
     with col.with_defaults(
         created_date=datetime(2025, 6, 4, tzinfo=UTC),
         modified_date=datetime(2025, 6, 4, tzinfo=UTC),
-        created_by_id=col.ref(UserSpec, "admin"),
-        modified_by_id=col.ref(UserSpec, "admin"),
+        created_by_id=col.ref(UserSpec, "beheerder"),
+        modified_by_id=col.ref(UserSpec, "beheerder"),
         # Managed by manager_of_module_4 (behandelend ambtenaar), whose role lacks module_can_close_module:
         # the close permission must come from the manager whitelist, not the role.
         module_manager_1_id=col.ref(UserSpec, "manager_of_module_4"),

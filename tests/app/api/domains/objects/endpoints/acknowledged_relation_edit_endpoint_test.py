@@ -22,11 +22,11 @@ async def _get_relation(ctx: Context, other: AcknowledgedRelationSpec) -> Acknow
     return (await ctx.session.scalars(stmt)).one()
 
 
-async def test_edits_acknowledged_relation(admin: httpx2.AsyncClient, ctx: Context):
+async def test_edits_acknowledged_relation(beheerder: httpx2.AsyncClient, ctx: Context):
     other = ctx.f.find(Ref(AcknowledgedRelationSpec, "beleidskeuze_1_beleidskeuze_2_pending")).spec
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
 
-    response = await admin.post(
+    response = await beheerder.post(
         "/beleidskeuze/acknowledged-relations/2/edit",
         json={"object_type": "beleidskeuze", "object_id": 1, "acknowledged": True, "explanation": "Agreed"},
     )
@@ -36,20 +36,20 @@ async def test_edits_acknowledged_relation(admin: httpx2.AsyncClient, ctx: Conte
 
     expected = await _get_relation(ctx, other)
     assert expected.to_acknowledged.replace(tzinfo=UTC) == datetime(2026, 1, 1, tzinfo=UTC)
-    assert expected.to_acknowledged_by_uuid == admin_uuid
+    assert expected.to_acknowledged_by_uuid == beheerder_uuid
     assert expected.to_explanation == "Agreed"
     assert expected.is_acknowledged is True
     assert expected.modified_date.replace(tzinfo=UTC) == datetime(2026, 1, 1, tzinfo=UTC)
-    assert expected.modified_by_id == admin_uuid
+    assert expected.modified_by_id == beheerder_uuid
     assert expected.from_acknowledged.replace(tzinfo=UTC) == other.from_acknowledged
     assert expected.from_explanation == other.from_explanation
 
 
-async def test_edits_acknowledged_relation_not_acknowledged(admin: httpx2.AsyncClient, ctx: Context):
+async def test_edits_acknowledged_relation_not_acknowledged(beheerder: httpx2.AsyncClient, ctx: Context):
     other = ctx.f.find(Ref(AcknowledgedRelationSpec, "beleidskeuze_3_beleidskeuze_4_acknowledged")).spec
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
 
-    response = await admin.post(
+    response = await beheerder.post(
         "/beleidskeuze/acknowledged-relations/4/edit",
         json={"object_type": "beleidskeuze", "object_id": 3, "acknowledged": False},
     )
@@ -59,10 +59,10 @@ async def test_edits_acknowledged_relation_not_acknowledged(admin: httpx2.AsyncC
 
     expected = await _get_relation(ctx, other)
     assert expected.to_acknowledged is None
-    assert expected.to_acknowledged_by_uuid == admin_uuid
+    assert expected.to_acknowledged_by_uuid == beheerder_uuid
     assert expected.is_acknowledged is False
     assert expected.modified_date.replace(tzinfo=UTC) == datetime(2026, 1, 1, tzinfo=UTC)
-    assert expected.modified_by_id == admin_uuid
+    assert expected.modified_by_id == beheerder_uuid
     assert expected.from_acknowledged.replace(tzinfo=UTC) == other.from_acknowledged
     assert expected.from_explanation == other.from_explanation
     assert expected.from_explanation == other.from_explanation
@@ -77,11 +77,11 @@ async def test_edits_acknowledged_relation_not_acknowledged(admin: httpx2.AsyncC
     ],
 )
 async def test_edits_acknowledged_relation_more_properties(
-    admin: httpx2.AsyncClient, ctx: Context, field: str, column: str
+    beheerder: httpx2.AsyncClient, ctx: Context, field: str, column: str
 ):
     other = ctx.f.find(Ref(AcknowledgedRelationSpec, "beleidskeuze_1_beleidskeuze_2_pending")).spec
 
-    response = await admin.post(
+    response = await beheerder.post(
         "/beleidskeuze/acknowledged-relations/2/edit",
         json={"object_type": "beleidskeuze", "object_id": 1, field: True},
     )
@@ -92,8 +92,8 @@ async def test_edits_acknowledged_relation_more_properties(
     assert expected.to_acknowledged is None
 
 
-async def test_edits_acknowledged_relation_not_found_returns_400(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.post(
+async def test_edits_acknowledged_relation_not_found_returns_400(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.post(
         "/beleidskeuze/acknowledged-relations/3/edit",
         json={"object_type": "beleidskeuze", "object_id": 2, "acknowledged": True},
     )
@@ -102,8 +102,8 @@ async def test_edits_acknowledged_relation_not_found_returns_400(admin: httpx2.A
     assert response.json()["detail"] == "Acknowledged relation not found"
 
 
-async def test_edits_acknowledged_relation_multiple_flags_returns_422(admin: httpx2.AsyncClient):
-    response = await admin.post(
+async def test_edits_acknowledged_relation_multiple_flags_returns_422(beheerder: httpx2.AsyncClient):
+    response = await beheerder.post(
         "/beleidskeuze/acknowledged-relations/2/edit",
         json={"object_type": "beleidskeuze", "object_id": 1, "acknowledged": True, "denied": True},
     )

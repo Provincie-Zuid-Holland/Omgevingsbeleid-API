@@ -30,7 +30,7 @@ class Response(BaseModel):
 @pytest.mark.parametrize(
     "client_fixture, request_body, expected_refs, total",
     [
-        # beleidsdoel 1 for client and admin
+        # beleidsdoel 1 for client and beheerder
         pytest.param(
             "client",
             {
@@ -44,7 +44,7 @@ class Response(BaseModel):
             id="client-can-view-public-versions-b1",
         ),
         pytest.param(
-            "admin",
+            "beheerder",
             {
                 "query": "%beleidsdoel 1%",
             },
@@ -53,7 +53,7 @@ class Response(BaseModel):
                 Ref(ModuleBeleidsdoelSpec, "mod_1_beleidsdoel_1_third_entry"),
             ],
             2,
-            id="admin-can-view-newer-versions-b1",
+            id="beheerder-can-view-newer-versions-b1",
         ),
         # beleidsdoel 2 which does not have a public module version
         pytest.param(
@@ -68,7 +68,7 @@ class Response(BaseModel):
             id="client-can-view-public-versions-b2",
         ),
         pytest.param(
-            "admin",
+            "beheerder",
             {
                 "query": "%beleidsdoel 2%",
             },
@@ -77,11 +77,11 @@ class Response(BaseModel):
                 Ref(ModuleBeleidsdoelSpec, "mod_1_beleidsdoel_2_first_entry"),
             ],
             2,
-            id="admin-can-view-newer-versions-b2",
+            id="beheerder-can-view-newer-versions-b2",
         ),
         # Searching for beleidsdoel while not having it in the search type wont find results
         pytest.param(
-            "admin",
+            "beheerder",
             {"query": "%beleidsdoel 1%", "object_types": ["maatregel"]},
             [],
             0,
@@ -117,7 +117,7 @@ class Response(BaseModel):
         ),
         # Module ID filters
         pytest.param(
-            "admin",
+            "beheerder",
             {
                 "query": "%beleidsdoel 1%",
                 "include_valids": False,
@@ -131,7 +131,7 @@ class Response(BaseModel):
             id="filter-module-with-result",
         ),
         pytest.param(
-            "admin",
+            "beheerder",
             {
                 "query": "%beleidsdoel 1%",
                 "include_valids": False,

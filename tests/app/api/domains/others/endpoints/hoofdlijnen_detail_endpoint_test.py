@@ -6,7 +6,7 @@ from tests.fixtures.internal.spec.hoofdlijn_spec import HoofdlijnSpec
 from tests.fixtures.internal.types import Ref
 
 
-@pytest.mark.parametrize("client_fixture", ["admin", "ambtenaar"])
+@pytest.mark.parametrize("client_fixture", ["beheerder", "ambtenaar"])
 @pytest.mark.parametrize("hoofdlijn_key", ["hoofdlijn-1", "hoofdlijn-2"])
 async def test_returns_the_requested_hoofdlijn(
     request: pytest.FixtureRequest, ctx: Context, client_fixture: str, hoofdlijn_key: str
@@ -23,7 +23,7 @@ async def test_returns_the_requested_hoofdlijn(
     assert body["kind"] == expected.kind
 
 
-@pytest.mark.parametrize("client_fixture", ["admin", "ambtenaar"])
+@pytest.mark.parametrize("client_fixture", ["beheerder", "ambtenaar"])
 async def test_raises_404_when_hoofdlijn_does_not_exist(
     request: pytest.FixtureRequest, ctx: Context, client_fixture: str
 ):

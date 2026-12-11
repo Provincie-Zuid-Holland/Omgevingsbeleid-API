@@ -6,12 +6,12 @@ from tests.fixtures.internal.spec.modules import ModuleBeleidskeuzeSpec
 from tests.fixtures.internal.types import Ref
 
 
-async def test_returns_the_object_context(admin: httpx2.AsyncClient, ctx: Context):
+async def test_returns_the_object_context(beheerder: httpx2.AsyncClient, ctx: Context):
     first_entry: ModuleBeleidskeuzeSpec = ctx.f.find(
         Ref(ModuleBeleidskeuzeSpec, "mod_5_beleidskeuze_510_first_entry")
     ).spec
 
-    response = await admin.get("/modules/5/object-context/beleidskeuze/510")
+    response = await beheerder.get("/modules/5/object-context/beleidskeuze/510")
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["module_id"] == 5
@@ -34,8 +34,8 @@ async def test_returns_the_object_context(admin: httpx2.AsyncClient, ctx: Contex
     ],
 )
 async def test_doesnt_find_context(
-    admin: httpx2.AsyncClient, ctx: Context, module_id: int, object_type: str, object_id: str, detail: str
+    beheerder: httpx2.AsyncClient, ctx: Context, module_id: int, object_type: str, object_id: str, detail: str
 ):
-    response = await admin.get(f"/modules/{module_id}/object-context/{object_type}/{object_id}")
+    response = await beheerder.get(f"/modules/{module_id}/object-context/{object_type}/{object_id}")
     assert response.status_code == 404
     assert response.json()["detail"] == detail

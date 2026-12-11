@@ -7,18 +7,18 @@ from tests.fixtures.internal.spec.modules.module_spec import ModuleSpec
 from tests.fixtures.internal.types import Ref
 
 
-async def test_lists_all_modules_last_created_first(admin: httpx2.AsyncClient):
-    response = await admin.get("/modules")
+async def test_lists_all_modules_last_created_first(beheerder: httpx2.AsyncClient):
+    response = await beheerder.get("/modules")
 
     assert response.status_code == 200, response.text
     body = response.json()
     assert [m["module_id"] for m in body["results"]] == [8, 7, 6, 5, 4, 3, 2, 1]
 
 
-async def test_returns_the_module_fields(admin: httpx2.AsyncClient, ctx: Context):
+async def test_returns_the_module_fields(beheerder: httpx2.AsyncClient, ctx: Context):
     expected_module: ModuleSpec = ctx.f.find(Ref(ModuleSpec, "module_1")).spec
 
-    response = await admin.get("/modules", params={"filter_title": expected_module.title})
+    response = await beheerder.get("/modules", params={"filter_title": expected_module.title})
 
     assert response.status_code == 200, response.text
     body = response.json()
@@ -49,8 +49,8 @@ async def test_returns_the_module_fields(admin: httpx2.AsyncClient, ctx: Context
         pytest.param({"filter_activated": "true", "filter_closed": "false"}, [8, 7, 6, 5, 4, 1], id="combined"),
     ],
 )
-async def test_filters_modules(admin: httpx2.AsyncClient, params: dict[str, str], expected_module_ids: list[int]):
-    response = await admin.get("/modules", params=params)
+async def test_filters_modules(beheerder: httpx2.AsyncClient, params: dict[str, str], expected_module_ids: list[int]):
+    response = await beheerder.get("/modules", params=params)
 
     assert response.status_code == 200, response.text
     body = response.json()
@@ -83,9 +83,9 @@ async def test_filters_on_only_mine(request: FixtureRequest, client_fixture: str
     ],
 )
 async def test_filters_on_object_code(
-    admin: httpx2.AsyncClient, object_type: str, lineage_id: int, expected_module_ids: list[int]
+    beheerder: httpx2.AsyncClient, object_type: str, lineage_id: int, expected_module_ids: list[int]
 ):
-    response = await admin.get("/modules", params={"object_type": object_type, "lineage_id": lineage_id})
+    response = await beheerder.get("/modules", params={"object_type": object_type, "lineage_id": lineage_id})
 
     assert response.status_code == 200, response.text
     assert [m["module_id"] for m in response.json()["results"]] == expected_module_ids

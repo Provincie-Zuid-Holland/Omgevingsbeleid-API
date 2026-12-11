@@ -5,8 +5,8 @@ from tests.conftest import Context
 from tests.fixtures.internal.spec.publications import PublicationTemplateSpec
 
 
-async def test_lists_the_templates_newest_first(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.get("/publication-templates")
+async def test_lists_the_templates_newest_first(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.get("/publication-templates")
 
     assert response.status_code == 200
     assert [r["id"] for r in response.json().get("results")] == get_uuids_from_spec(
@@ -21,8 +21,8 @@ async def test_lists_the_templates_newest_first(admin: httpx2.AsyncClient, ctx: 
     )
 
 
-async def test_lists_the_templates_newest_first_filter_is_active(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.get("/publication-templates?is_active=1")
+async def test_lists_the_templates_newest_first_filter_is_active(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.get("/publication-templates?is_active=1")
 
     assert response.status_code == 200
     assert [r["id"] for r in response.json().get("results")] == get_uuids_from_spec(
@@ -35,8 +35,10 @@ async def test_lists_the_templates_newest_first_filter_is_active(admin: httpx2.A
     )
 
 
-async def test_lists_the_templates_newest_first_filter_document_type_programma(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.get("/publication-templates?document_type=programma")
+async def test_lists_the_templates_newest_first_filter_document_type_programma(
+    beheerder: httpx2.AsyncClient, ctx: Context
+):
+    response = await beheerder.get("/publication-templates?document_type=programma")
 
     assert response.status_code == 200
     assert [r["id"] for r in response.json().get("results")] == get_uuids_from_spec(

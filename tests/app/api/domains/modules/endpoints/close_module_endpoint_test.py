@@ -32,10 +32,10 @@ async def _latest_status(session: AsyncSession, module_id: int) -> ModuleStatusH
     )
 
 
-async def test_closes_an_active_module(admin: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+async def test_closes_an_active_module(beheerder: httpx2.AsyncClient, ctx: Context):
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
 
-    response = await admin.post("/modules/1/close")
+    response = await beheerder.post("/modules/1/close")
 
     assert response.status_code == 200, response.text
     assert response.json()["message"] == "OK"
@@ -44,14 +44,14 @@ async def test_closes_an_active_module(admin: httpx2.AsyncClient, ctx: Context):
     assert module
     assert module.closed is True
     assert module.successful is False
-    assert module.modified_by_id == admin_uuid
+    assert module.modified_by_id == beheerder_uuid
 
 
-async def test_creates_a_module_status_history_record(admin: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+async def test_creates_a_module_status_history_record(beheerder: httpx2.AsyncClient, ctx: Context):
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
     before = await _status_count(ctx.session, 1)
 
-    response = await admin.post("/modules/1/close")
+    response = await beheerder.post("/modules/1/close")
 
     assert response.status_code == 200, response.text
     assert await _status_count(ctx.session, 1) == before + 1
@@ -59,21 +59,21 @@ async def test_creates_a_module_status_history_record(admin: httpx2.AsyncClient,
     latest = await _latest_status(ctx.session, 1)
     assert latest
     assert latest.status == ModuleStatusCodeInternal.Gesloten
-    assert latest.created_by_id == admin_uuid
+    assert latest.created_by_id == beheerder_uuid
 
 
-async def test_already_closed_module_returns_404(admin: httpx2.AsyncClient, ctx: Context):
+async def test_already_closed_module_returns_404(beheerder: httpx2.AsyncClient, ctx: Context):
     before = await _status_count(ctx.session, 3)
 
-    response = await admin.post("/modules/3/close")
+    response = await beheerder.post("/modules/3/close")
 
     assert response.status_code == 404
     assert response.json()["detail"] == "De module is gesloten"
     assert await _status_count(ctx.session, 3) == before
 
 
-async def test_unknown_module_returns_404(admin: httpx2.AsyncClient):
-    response = await admin.post("/modules/999999/close")
+async def test_unknown_module_returns_404(beheerder: httpx2.AsyncClient):
+    response = await beheerder.post("/modules/999999/close")
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Module niet gevonden"
@@ -96,7 +96,7 @@ async def test_module_manager_without_role_permission_can_close(manager_of_modul
     [
         pytest.param("client", 401, "Not authenticated", id="unauthenticated"),
         pytest.param("ambtenaar", 403, "Invalid user role", id="role-without-permission"),
-        pytest.param("admin", 200, None, id="user-with-permission"),
+        pytest.param("beheerder", 200, None, id="user-with-permission"),
     ],
 )
 async def test_permission_matrix(

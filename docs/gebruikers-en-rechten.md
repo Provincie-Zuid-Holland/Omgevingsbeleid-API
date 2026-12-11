@@ -12,15 +12,15 @@ Enkele voorbeelden:
 
 ```bash
 # Het commando vraagt tweemaal om het wachtwoord
-uv run python -m app.cmds create-user beheer@example.nl "Beheer Account" Superuser
+uv run python -m app.cmds create-user beheer@example.nl "Beheer Account" "Technisch Beheerder"
 
 # Meerdere rollen; zet rollen met een spatie tussen aanhalingstekens
 uv run python -m app.cmds create-user jan@example.nl "Jan Jansen" "Technisch Beheerder" "Regisseur Omgevingsbeleid"
 ```
 
 **Waarom via de CLI?** Via de API (`POST /users`) kunnen alleen de rollen uit `allowed_roles` in
-`config/main.yml` worden toegekend. Superuser en Technisch Beheerder staan daar niet tussen, dus gebruikers met
-die rollen maak je altijd met de CLI aan.
+`config/main.yml` worden toegekend. Technisch Beheerder staat daar niet tussen, dus gebruikers met
+die rol maak je altijd met de CLI aan.
 
 ## Rollen
 
@@ -29,7 +29,6 @@ Python: wat in de configuratie staat, is wat er bestaat.
 
 | Rol | Rechten |
 |---|---|
-| `Superuser` | Alles |
 | `Technisch Beheerder` | Alles |
 | `Regisseur Omgevingsbeleid` | Modules en objecten beheren, gebruikers aanmaken en een deel van de publicatiefuncties |
 | `Publiceerder` | Publicaties, pakketten, omgevingen en templates, en bestanden uploaden |

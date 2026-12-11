@@ -21,17 +21,17 @@ async def _get_object(session: AsyncSession, object_type: str, object_id: int) -
     return object_result
 
 
-async def test_edits_atemporal_object(admin: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+async def test_edits_atemporal_object(beheerder: httpx2.AsyncClient, ctx: Context):
     beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
-    response = await admin.post(
+    ambtenaar_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "ambtenaar"))
+    response = await beheerder.post(
         "/verplicht-programma/1",
         json={
             "title": "Edit verplicht programma - title",
             "description": "Edit verplicht programma - description",
             "object_statics": {
-                "owner_1_id": str(admin_uuid),
-                "owner_2_id": str(beheerder_uuid),
+                "owner_1_id": str(beheerder_uuid),
+                "owner_2_id": str(ambtenaar_uuid),
             },
         },
     )
@@ -42,19 +42,19 @@ async def test_edits_atemporal_object(admin: httpx2.AsyncClient, ctx: Context):
     verplicht_programma = await _get_object(ctx.session, "verplicht_programma", 1)
     assert verplicht_programma.title == "Edit verplicht programma - title"
     assert verplicht_programma.description == "Edit verplicht programma - description"
-    assert verplicht_programma.modified_by_id == admin_uuid
+    assert verplicht_programma.modified_by_id == beheerder_uuid
     assert verplicht_programma.object_statics.cached_title == "Edit verplicht programma - title"
 
 
-async def test_edits_atemporal_object_object_not_existing(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.post("/verplicht-programma/9999", json={})
+async def test_edits_atemporal_object_object_not_existing(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.post("/verplicht-programma/9999", json={})
 
     assert response.status_code == 404, response.text
     assert response.json()["detail"] == "Object not found"
 
 
-async def test_edits_atemporal_object_no_updates(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.post("/verplicht-programma/1", json={})
+async def test_edits_atemporal_object_no_updates(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.post("/verplicht-programma/1", json={})
 
     assert response.status_code == 400, response.text
     assert response.json()["detail"] == "Nothing to update"

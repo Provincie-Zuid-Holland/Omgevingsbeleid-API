@@ -17,14 +17,12 @@ def _payload(**overrides) -> dict:
     return payload
 
 
-@pytest.mark.parametrize("client_fixture", ["admin", "beheerder"])
 async def test_edit_a_hoofdlijn_and_changes_are_persisted_in_db(
-    request: pytest.FixtureRequest, session: AsyncSession, ctx: Context, client_fixture: str
+    beheerder: httpx2.AsyncClient, session: AsyncSession, ctx: Context
 ):
-    client: httpx2.AsyncClient = request.getfixturevalue(client_fixture)
     original: HoofdlijnSpec = ctx.f.find(Ref(HoofdlijnSpec, "hoofdlijn-2")).spec
     payload: dict[str, str] = _payload()
-    response = await client.post(
+    response = await beheerder.post(
         f"/hoofdlijnen/{original.id}",
         json=payload,
     )
@@ -38,11 +36,9 @@ async def test_edit_a_hoofdlijn_and_changes_are_persisted_in_db(
     assert row.kind == payload.get("kind")
 
 
-@pytest.mark.parametrize("client_fixture", ["admin", "beheerder"])
-async def test_edit_a_hoofdlijn_no_updates_exception(request: pytest.FixtureRequest, ctx: Context, client_fixture: str):
-    client: httpx2.AsyncClient = request.getfixturevalue(client_fixture)
+async def test_edit_a_hoofdlijn_no_updates_exception(beheerder: httpx2.AsyncClient, ctx: Context):
     original: HoofdlijnSpec = ctx.f.find(Ref(HoofdlijnSpec, "hoofdlijn-2")).spec
-    response = await client.post(
+    response = await beheerder.post(
         f"/hoofdlijnen/{original.id}",
         json={},
     )
@@ -51,7 +47,7 @@ async def test_edit_a_hoofdlijn_no_updates_exception(request: pytest.FixtureRequ
     assert response.json().get("detail") == "Nothing to update"
 
 
-@pytest.mark.parametrize("client_fixture", ["admin", "ambtenaar"])
+@pytest.mark.parametrize("client_fixture", ["beheerder", "ambtenaar"])
 async def test_raises_404_when_hoofdlijn_does_not_exist(
     request: pytest.FixtureRequest, ctx: Context, client_fixture: str
 ):

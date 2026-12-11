@@ -24,15 +24,15 @@ async def _object_context(
     return object_context
 
 
-async def test_edits_the_object_context(admin: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+async def test_edits_the_object_context(beheerder: httpx2.AsyncClient, ctx: Context):
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
     payload: dict[str, str] = {
         "action": "Terminate",
         "explanation": "New explanation",
         "conclusion": "New conclusion",
     }
 
-    response = await admin.post(
+    response = await beheerder.post(
         "/modules/1/object-context/beleidsdoel/1",
         json=payload,
     )
@@ -44,11 +44,11 @@ async def test_edits_the_object_context(admin: httpx2.AsyncClient, ctx: Context)
     assert object_context.action == payload["action"]
     assert object_context.explanation == payload["explanation"]
     assert object_context.conclusion == payload["conclusion"]
-    assert object_context.modified_by_id == admin_uuid
+    assert object_context.modified_by_id == beheerder_uuid
 
 
-async def test_edits_the_object_context_no_changes(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.post(
+async def test_edits_the_object_context_no_changes(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.post(
         "/modules/1/object-context/beleidsdoel/1",
         json={},
     )
@@ -56,8 +56,8 @@ async def test_edits_the_object_context_no_changes(admin: httpx2.AsyncClient, ct
     assert response.json()["detail"] == "Nothing to update"
 
 
-async def test_edits_the_object_context_object_not_found(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.post(
+async def test_edits_the_object_context_object_not_found(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.post(
         "/modules/1/object-context/beleidsdoel/99999",
         json={"explanation": "New explanation"},
     )

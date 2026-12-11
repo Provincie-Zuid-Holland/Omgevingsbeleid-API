@@ -32,10 +32,10 @@ async def _latest_status(session: AsyncSession, module_id: int) -> ModuleStatusH
     )
 
 
-async def test_activates_an_inactive_module(admin: httpx2.AsyncClient, ctx: Context):
-    admin_id: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+async def test_activates_an_inactive_module(beheerder: httpx2.AsyncClient, ctx: Context):
+    beheerder_id: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
 
-    response = await admin.post("/modules/2/activate")
+    response = await beheerder.post("/modules/2/activate")
 
     assert response.status_code == 200, response.text
     assert response.json()["message"] == "OK"
@@ -43,14 +43,14 @@ async def test_activates_an_inactive_module(admin: httpx2.AsyncClient, ctx: Cont
     module = await ctx.session.get(ModuleTable, 2)
     assert module
     assert module.activated is True
-    assert module.modified_by_id == admin_id
+    assert module.modified_by_id == beheerder_id
 
 
-async def test_creates_a_module_status_history_record(admin: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+async def test_creates_a_module_status_history_record(beheerder: httpx2.AsyncClient, ctx: Context):
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
     before = await _status_count(ctx.session, 2)
 
-    response = await admin.post("/modules/2/activate")
+    response = await beheerder.post("/modules/2/activate")
 
     assert response.status_code == 200, response.text
     assert await _status_count(ctx.session, 2) == before + 1
@@ -58,21 +58,21 @@ async def test_creates_a_module_status_history_record(admin: httpx2.AsyncClient,
     latest = await _latest_status(ctx.session, 2)
     assert latest
     assert latest.status == ModuleStatusCode.Ontwerp_GS_Concept
-    assert latest.created_by_id == admin_uuid
+    assert latest.created_by_id == beheerder_uuid
 
 
-async def test_already_activated_module_returns_400(admin: httpx2.AsyncClient, ctx: Context):
+async def test_already_activated_module_returns_400(beheerder: httpx2.AsyncClient, ctx: Context):
     before = await _status_count(ctx.session, 1)
 
-    response = await admin.post("/modules/1/activate")
+    response = await beheerder.post("/modules/1/activate")
 
     assert response.status_code == 400
     assert response.json()["detail"] == "The module is already activated"
     assert await _status_count(ctx.session, 1) == before
 
 
-async def test_unknown_module_returns_404(admin: httpx2.AsyncClient):
-    response = await admin.post("/modules/999999/activate")
+async def test_unknown_module_returns_404(beheerder: httpx2.AsyncClient):
+    response = await beheerder.post("/modules/999999/activate")
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Module niet gevonden"
@@ -83,7 +83,7 @@ async def test_unknown_module_returns_404(admin: httpx2.AsyncClient):
     [
         pytest.param("client", 401, "Not authenticated", id="unauthenticated"),
         pytest.param("ambtenaar", 403, "Invalid user role", id="role-without-permission"),
-        pytest.param("admin", 200, None, id="manager-with-permission"),
+        pytest.param("beheerder", 200, None, id="manager-with-permission"),
     ],
 )
 async def test_permission_matrix(

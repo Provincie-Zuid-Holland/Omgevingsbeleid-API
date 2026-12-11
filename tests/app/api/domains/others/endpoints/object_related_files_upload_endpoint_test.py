@@ -26,8 +26,8 @@ def _pdf(include_author: bool = False) -> tuple[str, bytes, str]:
     )
 
 
-async def test_uploads_a_file_and_it_appears_first_in_the_list(admin: httpx2.AsyncClient):
-    response = await admin.post(
+async def test_uploads_a_file_and_it_appears_first_in_the_list(beheerder: httpx2.AsyncClient):
+    response = await beheerder.post(
         "/beleidsdoel/1/object-related-files",
         data={"title": "New upload", "ignore_report": "true"},
         files={"uploaded_file": _pdf()},
@@ -38,12 +38,12 @@ async def test_uploads_a_file_and_it_appears_first_in_the_list(admin: httpx2.Asy
     assert body["title"] == "New upload"
     assert body["code"] == "beleidsdoel-1"
 
-    listed = (await admin.get("/beleidsdoel/1/object-related-files")).json()
+    listed = (await beheerder.get("/beleidsdoel/1/object-related-files")).json()
     assert listed[0]["id"] == body["id"]
 
 
-async def test_unknown_lineage_returns_404(admin: httpx2.AsyncClient):
-    response = await admin.post(
+async def test_unknown_lineage_returns_404(beheerder: httpx2.AsyncClient):
+    response = await beheerder.post(
         "/beleidsdoel/999999/object-related-files",
         data={"title": "New upload", "ignore_report": "true"},
         files={"uploaded_file": _pdf()},
@@ -53,8 +53,8 @@ async def test_unknown_lineage_returns_404(admin: httpx2.AsyncClient):
     assert response.json()["detail"] == "Object niet gevonden"
 
 
-async def test_rejects_non_pdf_content_type(admin: httpx2.AsyncClient):
-    response = await admin.post(
+async def test_rejects_non_pdf_content_type(beheerder: httpx2.AsyncClient):
+    response = await beheerder.post(
         "/beleidsdoel/1/object-related-files",
         data={"title": "New upload", "ignore_report": "true"},
         files={"uploaded_file": ("upload.txt", b"not a pdf", "text/plain")},
@@ -70,7 +70,7 @@ async def test_rejects_non_pdf_content_type(admin: httpx2.AsyncClient):
         pytest.param("client", 401, "Not authenticated", id="unauthenticated"),
         pytest.param("ambtenaar", 403, "Invalid user role", id="role-without-permission"),
         pytest.param("owner_1", 200, None, id="owner-via-whitelist"),
-        pytest.param("admin", 200, None, id="role-with-permission"),
+        pytest.param("beheerder", 200, None, id="role-with-permission"),
     ],
 )
 async def test_upload_permission_matrix(
@@ -89,8 +89,8 @@ async def test_upload_permission_matrix(
         assert response.json()["detail"] == expected_detail
 
 
-async def test_uploads_a_file_and_request_pdf_report_returns_error(admin: httpx2.AsyncClient):
-    response = await admin.post(
+async def test_uploads_a_file_and_request_pdf_report_returns_error(beheerder: httpx2.AsyncClient):
+    response = await beheerder.post(
         "/beleidsdoel/1/object-related-files",
         data={"title": "New upload", "ignore_report": "false"},
         files={"uploaded_file": _pdf(include_author=True)},
@@ -103,8 +103,8 @@ async def test_uploads_a_file_and_request_pdf_report_returns_error(admin: httpx2
     assert body["detail"][0]["value"] == "Jane Doe"
 
 
-async def test_uploads_a_file_and_request_pdf_report(admin: httpx2.AsyncClient):
-    response = await admin.post(
+async def test_uploads_a_file_and_request_pdf_report(beheerder: httpx2.AsyncClient):
+    response = await beheerder.post(
         "/beleidsdoel/1/object-related-files",
         data={"title": "New upload", "ignore_report": "false"},
         files={"uploaded_file": _pdf(include_author=False)},
@@ -115,5 +115,5 @@ async def test_uploads_a_file_and_request_pdf_report(admin: httpx2.AsyncClient):
     assert body["title"] == "New upload"
     assert body["code"] == "beleidsdoel-1"
 
-    listed = (await admin.get("/beleidsdoel/1/object-related-files")).json()
+    listed = (await beheerder.get("/beleidsdoel/1/object-related-files")).json()
     assert listed[0]["id"] == body["id"]

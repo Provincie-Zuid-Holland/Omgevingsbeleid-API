@@ -13,11 +13,11 @@ async def _act(session: AsyncSession, act_id: int) -> PublicationActTable | None
     return await session.get(PublicationActTable, act_id)
 
 
-async def test_edits_the_publication_act(admin: httpx2.AsyncClient, ctx: Context):
+async def test_edits_the_publication_act(beheerder: httpx2.AsyncClient, ctx: Context):
     act_visie = ctx.f.find(Ref(PublicationActSpec, "publication_act_visie"))
     title: str = "Edited title"
     subjects: list[str] = ["bodem", "water"]
-    response = await admin.post(
+    response = await beheerder.post(
         f"/publication-acts/{act_visie.spec.id}", json={"title": title, "meta_data": {"subjects": subjects}}
     )
 
@@ -29,9 +29,9 @@ async def test_edits_the_publication_act(admin: httpx2.AsyncClient, ctx: Context
     assert act_edited.meta_data["subjects"] == subjects
 
 
-async def test_edits_the_publication_act_no_updates(admin: httpx2.AsyncClient, ctx: Context):
+async def test_edits_the_publication_act_no_updates(beheerder: httpx2.AsyncClient, ctx: Context):
     act_visie = ctx.f.find(Ref(PublicationActSpec, "publication_act_visie"))
-    response = await admin.post(f"/publication-acts/{act_visie.spec.id}", json={})
+    response = await beheerder.post(f"/publication-acts/{act_visie.spec.id}", json={})
 
     assert response.status_code == 400, response.text
     assert response.json()["detail"] == "Nothing to update"

@@ -7,16 +7,16 @@ from tests.fixtures.internal.spec.user_spec import UserSpec
 from tests.fixtures.internal.types import Ref
 
 
-async def test_lists_acknowledged_relations(admin: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
-    response = await admin.get("/beleidskeuze/acknowledged-relations/1")
+async def test_lists_acknowledged_relations(beheerder: httpx2.AsyncClient, ctx: Context):
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
+    response = await beheerder.get("/beleidskeuze/acknowledged-relations/1")
 
     assert response.status_code == 200, response.text
     body = response.json()
     assert len(body) == 1
     relation = body[0]
-    assert relation["created_by_id"] == str(admin_uuid)
-    assert relation["modified_by_id"] == str(admin_uuid)
+    assert relation["created_by_id"] == str(beheerder_uuid)
+    assert relation["modified_by_id"] == str(beheerder_uuid)
     assert relation["deleted_at"] is None
     assert relation["denied"] is None
     assert relation["requested_by_code"] == "beleidskeuze-1"
@@ -29,16 +29,16 @@ async def test_lists_acknowledged_relations(admin: httpx2.AsyncClient, ctx: Cont
     assert side_b["object_type"] == "beleidskeuze"
 
 
-async def test_lists_acknowledged_relations_acknowledged(admin: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
-    response = await admin.get("/beleidskeuze/acknowledged-relations/3?acknowledged=true")
+async def test_lists_acknowledged_relations_acknowledged(beheerder: httpx2.AsyncClient, ctx: Context):
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
+    response = await beheerder.get("/beleidskeuze/acknowledged-relations/3?acknowledged=true")
 
     assert response.status_code == 200, response.text
     body = response.json()
     assert len(body) == 1
     relation = body[0]
-    assert relation["created_by_id"] == str(admin_uuid)
-    assert relation["modified_by_id"] == str(admin_uuid)
+    assert relation["created_by_id"] == str(beheerder_uuid)
+    assert relation["modified_by_id"] == str(beheerder_uuid)
     assert relation["deleted_at"] is None
     assert relation["denied"] is None
     assert relation["requested_by_code"] == "beleidskeuze-3"
@@ -51,16 +51,16 @@ async def test_lists_acknowledged_relations_acknowledged(admin: httpx2.AsyncClie
     assert side_b["object_type"] == "beleidskeuze"
 
 
-async def test_lists_acknowledged_relations_not_acknowledged(admin: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
-    response = await admin.get("/beleidskeuze/acknowledged-relations/1?acknowledged=false")
+async def test_lists_acknowledged_relations_not_acknowledged(beheerder: httpx2.AsyncClient, ctx: Context):
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
+    response = await beheerder.get("/beleidskeuze/acknowledged-relations/1?acknowledged=false")
 
     assert response.status_code == 200, response.text
     body = response.json()
     assert len(body) == 1
     relation = body[0]
-    assert relation["created_by_id"] == str(admin_uuid)
-    assert relation["modified_by_id"] == str(admin_uuid)
+    assert relation["created_by_id"] == str(beheerder_uuid)
+    assert relation["modified_by_id"] == str(beheerder_uuid)
     assert relation["deleted_at"] is None
     assert relation["denied"] is None
     assert relation["requested_by_code"] == "beleidskeuze-1"
@@ -73,8 +73,8 @@ async def test_lists_acknowledged_relations_not_acknowledged(admin: httpx2.Async
     assert side_b["object_type"] == "beleidskeuze"
 
 
-async def test_lists_acknowledged_relations_inactive(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.get("/beleidskeuze/acknowledged-relations/1?show_inactive=true")
+async def test_lists_acknowledged_relations_inactive(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.get("/beleidskeuze/acknowledged-relations/1?show_inactive=true")
 
     assert response.status_code == 200, response.text
     body = response.json()
@@ -87,15 +87,15 @@ async def test_lists_acknowledged_relations_inactive(admin: httpx2.AsyncClient, 
 
 
 async def test_lists_acknowledged_requested_by(beheerder: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
     response = await beheerder.get("/beleidskeuze/acknowledged-relations/1?requested_by_us=true")
 
     assert response.status_code == 200, response.text
     body = response.json()
     assert len(body) == 1
     relation = body[0]
-    assert relation["created_by_id"] == str(admin_uuid)
-    assert relation["modified_by_id"] == str(admin_uuid)
+    assert relation["created_by_id"] == str(beheerder_uuid)
+    assert relation["modified_by_id"] == str(beheerder_uuid)
     assert relation["deleted_at"] is None
     assert relation["denied"] is None
     assert relation["requested_by_code"] == "beleidskeuze-1"

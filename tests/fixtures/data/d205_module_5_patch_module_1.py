@@ -18,9 +18,9 @@ def load(col: Collector) -> None:
     with col.with_defaults(
         created_date=datetime(2025, 6, 5, tzinfo=UTC),
         modified_date=datetime(2025, 6, 5, tzinfo=UTC),
-        created_by_id=col.ref(UserSpec, "admin"),
-        modified_by_id=col.ref(UserSpec, "admin"),
-        module_manager_1_id=col.ref(UserSpec, "admin"),
+        created_by_id=col.ref(UserSpec, "beheerder"),
+        modified_by_id=col.ref(UserSpec, "beheerder"),
+        module_manager_1_id=col.ref(UserSpec, "beheerder"),
     ):
         col.add(
             ModuleSpec(

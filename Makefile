@@ -141,5 +141,5 @@ prod-logs: ## Follow the logs of the production example services
 prod-migrate: ## Apply pending migrations in a one-off container (production example)
 	$(PROD_COMPOSE) run --rm --build api alembic upgrade head
 
-prod-create-user: ## Create a user: make prod-create-user args='email "Naam" Superuser'
+prod-create-user: ## Create a user: make prod-create-user args='email "Naam" "Technisch Beheerder"'
 	$(PROD_COMPOSE) exec api python -m app.cmds create-user $(args)

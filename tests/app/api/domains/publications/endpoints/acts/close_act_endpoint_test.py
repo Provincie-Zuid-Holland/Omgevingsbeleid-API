@@ -15,9 +15,9 @@ async def _act(session: AsyncSession, act_id: int) -> PublicationActTable | None
     return await session.get(PublicationActTable, act_id)
 
 
-async def test_closes_the_publication_act(admin: httpx2.AsyncClient, ctx: Context):
+async def test_closes_the_publication_act(beheerder: httpx2.AsyncClient, ctx: Context):
     act_visie = ctx.f.find(Ref(PublicationActSpec, "publication_act_visie"))
-    response = await admin.post(f"/publication-acts/{act_visie.spec.id}/close")
+    response = await beheerder.post(f"/publication-acts/{act_visie.spec.id}/close")
 
     assert response.status_code == 200, response.text
     assert response.json()["message"] == "OK"

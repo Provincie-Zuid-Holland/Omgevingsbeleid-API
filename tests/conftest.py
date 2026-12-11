@@ -167,13 +167,6 @@ def _client_logged_in_as(security: Security, user_uuid: uuid.UUID) -> httpx2.Asy
 
 
 @pytest.fixture()
-def admin(_test_env: Context, security: Security) -> httpx2.AsyncClient:
-    """A client logged in as the seeded 'admin' user."""
-    admin_uuid: uuid.UUID = _test_env.fixtures.primary_key_uuid(Ref(UserSpec, "admin"))
-    return _client_logged_in_as(security, admin_uuid)
-
-
-@pytest.fixture()
 def ambtenaar(_test_env: Context, security: Security) -> httpx2.AsyncClient:
     ambtenaar_uuid: uuid.UUID = _test_env.fixtures.primary_key_uuid(Ref(UserSpec, "ambtenaar"))
     return _client_logged_in_as(security, ambtenaar_uuid)

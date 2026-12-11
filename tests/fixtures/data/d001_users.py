@@ -6,12 +6,6 @@ def load(col: Collector) -> None:
     col.adds(
         [
             UserSpec(
-                key="admin",
-                name="Admin",
-                email="admin@pzh.nl",
-                roles=["Superuser"],
-            ),
-            UserSpec(
                 key="ambtenaar",
                 name="Ambtenaar Alice",
                 email="alice@pzh.nl",

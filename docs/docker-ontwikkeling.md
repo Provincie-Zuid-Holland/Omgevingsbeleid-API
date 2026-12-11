@@ -32,7 +32,7 @@ Testdata laden en een gebruiker aanmaken:
 
 ```bash
 make docker-load-fixtures
-docker compose exec api python -m app.cmds create-user jij@example.nl "Jouw Naam" Superuser
+docker compose exec api python -m app.cmds create-user jij@example.nl "Jouw Naam" "Technisch Beheerder"
 ```
 
 ## Make-commando's

@@ -21,7 +21,7 @@ migraties nodig. Hoe je dat opzet, lees je in [Aan de slag](aan-de-slag.md).
    ```
 4. Maak de eerste gebruiker aan:
    ```bash
-   uv run python -m app.cmds create-user beheer@provincie.nl "Naam Beheerder" Superuser
+   uv run python -m app.cmds create-user beheer@provincie.nl "Naam Beheerder" "Technisch Beheerder"
    ```
    Het commando vraagt daarna om een wachtwoord. Welke rollen er zijn, lees je in
    [Gebruikers en rechten](gebruikers-en-rechten.md).

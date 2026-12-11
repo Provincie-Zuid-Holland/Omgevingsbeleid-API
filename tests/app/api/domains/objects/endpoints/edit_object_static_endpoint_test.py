@@ -18,21 +18,21 @@ async def _beleidsdoel_static(session: AsyncSession, lineage_id: int = 1) -> Obj
     return await ObjectStaticRepository().get_by_object_type_and_id(session, "beleidsdoel", lineage_id)
 
 
-async def test_edit_updates_the_static_row(admin: httpx2.AsyncClient, ctx: Context):
+async def test_edit_updates_the_static_row(beheerder: httpx2.AsyncClient, ctx: Context):
     viewer: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "viewer"))
 
-    response = await admin.post("/beleidsdoel/static/1", json={"portfolio_holder_1_id": str(viewer)})
+    response = await beheerder.post("/beleidsdoel/static/1", json={"portfolio_holder_1_id": str(viewer)})
 
     assert response.status_code == 200, response.text
     assert response.json()["message"] == "OK"
     assert (await _beleidsdoel_static(ctx.session)).portfolio_holder_1_id == viewer
 
 
-async def test_edit_writes_a_changelog_entry(admin: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+async def test_edit_writes_a_changelog_entry(beheerder: httpx2.AsyncClient, ctx: Context):
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
     viewer: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "viewer"))
 
-    await admin.post("/beleidsdoel/static/1", json={"portfolio_holder_1_id": str(viewer)})
+    await beheerder.post("/beleidsdoel/static/1", json={"portfolio_holder_1_id": str(viewer)})
 
     change_log = await ctx.session.scalar(
         select(ChangeLogTable)
@@ -42,20 +42,20 @@ async def test_edit_writes_a_changelog_entry(admin: httpx2.AsyncClient, ctx: Con
     assert change_log is not None
     assert change_log.object_type == "beleidsdoel"
     assert change_log.object_id == 1
-    assert change_log.created_by_id == admin_uuid
+    assert change_log.created_by_id == beheerder_uuid
 
 
-async def test_empty_body_returns_400(admin: httpx2.AsyncClient):
-    response = await admin.post("/beleidsdoel/static/1", json={})
+async def test_empty_body_returns_400(beheerder: httpx2.AsyncClient):
+    response = await beheerder.post("/beleidsdoel/static/1", json={})
 
     assert response.status_code == 400
     assert response.json()["detail"] == "Nothing to update"
 
 
-async def test_unknown_lineage_returns_404(admin: httpx2.AsyncClient, ctx: Context):
+async def test_unknown_lineage_returns_404(beheerder: httpx2.AsyncClient, ctx: Context):
     viewer: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "viewer"))
 
-    response = await admin.post("/beleidsdoel/static/999", json={"portfolio_holder_1_id": str(viewer)})
+    response = await beheerder.post("/beleidsdoel/static/999", json={"portfolio_holder_1_id": str(viewer)})
 
     assert response.status_code == 404
     assert response.json()["detail"] == "lineage_id does not exist"
@@ -70,16 +70,16 @@ async def test_unknown_lineage_returns_404(admin: httpx2.AsyncClient, ctx: Conte
         pytest.param(["owner_1_id", "owner_2_id", "owner_3_id"], id="all-three-owners"),
     ],
 )
-async def test_duplicate_owners_returns_422(admin: httpx2.AsyncClient, ctx: Context, fields: list[str]):
+async def test_duplicate_owners_returns_422(beheerder: httpx2.AsyncClient, ctx: Context, fields: list[str]):
     viewer: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "viewer"))
-    response = await admin.post("/beleidsdoel/static/1", json={f: str(viewer) for f in fields})
+    response = await beheerder.post("/beleidsdoel/static/1", json={f: str(viewer) for f in fields})
 
     assert response.status_code == 422, response.text
     assert "Owners should vary" in response.text
 
 
-async def test_empty_owner_2_or_3_is_allowed(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.post(
+async def test_empty_owner_2_or_3_is_allowed(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.post(
         "/beleidsdoel/static/1",
         json={"owner_2_id": None, "owner_3_id": None},
     )
@@ -93,7 +93,7 @@ async def test_empty_owner_2_or_3_is_allowed(admin: httpx2.AsyncClient, ctx: Con
         pytest.param("viewer", 403, "Invalid user role", id="role-without-permission"),
         pytest.param("owner_1", 200, None, id="owner-1-via-whitelist"),
         pytest.param("owner_3", 200, None, id="owner-3-via-whitelist"),
-        pytest.param("admin", 200, None, id="role-with-permission"),
+        pytest.param("beheerder", 200, None, id="role-with-permission"),
     ],
 )
 async def test_edit_permission_matrix(
@@ -109,8 +109,8 @@ async def test_edit_permission_matrix(
         assert response.json()["detail"] == expected_detail
 
 
-async def test_owner_1_required_returns_422(admin: httpx2.AsyncClient, ctx: Context):
-    response = await admin.post(
+async def test_owner_1_required_returns_422(beheerder: httpx2.AsyncClient, ctx: Context):
+    response = await beheerder.post(
         "/beleidsdoel/static/1",
         json={"owner_1_id": None},
     )

@@ -15,9 +15,9 @@ def _payload(**overrides) -> dict:
     return payload
 
 
-async def test_creates_a_hoofdlijn_and_it_is_persisted_in_db(admin: httpx2.AsyncClient, session: AsyncSession):
+async def test_creates_a_hoofdlijn_and_it_is_persisted_in_db(beheerder: httpx2.AsyncClient, session: AsyncSession):
     payload: dict[str, str] = _payload()
-    response = await admin.post(
+    response = await beheerder.post(
         "/hoofdlijnen",
         json=payload,
     )

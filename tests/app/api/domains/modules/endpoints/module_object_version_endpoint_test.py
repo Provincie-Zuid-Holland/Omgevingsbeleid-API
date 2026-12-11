@@ -21,11 +21,11 @@ from tests.fixtures.internal.types import Ref
         pytest.param("mod_1_beleidsdoel_1_third_entry", id="latest-version"),
     ],
 )
-async def test_returns_the_requested_version(admin: httpx2.AsyncClient, ctx: Context, key: str):
+async def test_returns_the_requested_version(beheerder: httpx2.AsyncClient, ctx: Context, key: str):
     record = ctx.f.find(Ref(ModuleBeleidsdoelSpec, key))
     expected_object: ModuleBeleidsdoelSpec = record.spec
 
-    response = await admin.get(f"/modules/1/object/beleidsdoel/version/{expected_object.id}")
+    response = await beheerder.get(f"/modules/1/object/beleidsdoel/version/{expected_object.id}")
 
     assert response.status_code == 200, response.text
     body = response.json()
@@ -34,10 +34,10 @@ async def test_returns_the_requested_version(admin: httpx2.AsyncClient, ctx: Con
     assert body["title"] == expected_object.title
 
 
-async def test_unknown_module_returns_404(admin: httpx2.AsyncClient, ctx: Context):
+async def test_unknown_module_returns_404(beheerder: httpx2.AsyncClient, ctx: Context):
     object_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(ModuleBeleidsdoelSpec, "mod_1_beleidsdoel_1_first_entry"))
 
-    response = await admin.get(f"/modules/999999/object/beleidsdoel/version/{object_uuid}")
+    response = await beheerder.get(f"/modules/999999/object/beleidsdoel/version/{object_uuid}")
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Module niet gevonden"
@@ -59,19 +59,21 @@ async def test_unknown_module_returns_404(admin: httpx2.AsyncClient, ctx: Contex
         ),
     ],
 )
-async def test_unknown_module_object_returns_404(admin: httpx2.AsyncClient, ctx: Context, path: str, ref: Ref | None):
+async def test_unknown_module_object_returns_404(
+    beheerder: httpx2.AsyncClient, ctx: Context, path: str, ref: Ref | None
+):
     object_uuid: uuid.UUID = ctx.f.primary_key_uuid(ref) if ref else uuid.uuid4()
 
-    response = await admin.get(f"{path}/{object_uuid}")
+    response = await beheerder.get(f"{path}/{object_uuid}")
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Module Object niet gevonden"
 
 
-async def test_hidden_module_object_returns_404(admin: httpx2.AsyncClient, ctx: Context):
+async def test_hidden_module_object_returns_404(beheerder: httpx2.AsyncClient, ctx: Context):
     object_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(ModuleGebiedSpec, "mod_5_gebied_511"))
 
-    response = await admin.get(f"/modules/5/object/gebied/version/{object_uuid}")
+    response = await beheerder.get(f"/modules/5/object/gebied/version/{object_uuid}")
 
     assert response.status_code == 404
     assert response.json()["detail"] == "Module Object Context is verwijderd"
@@ -106,7 +108,7 @@ async def test_requires_authentication(client: httpx2.AsyncClient, ctx: Context)
             id="anonymous-module-below-minimum-status",
         ),
         pytest.param(
-            "admin",
+            "beheerder",
             2,
             None,
             404,
@@ -140,21 +142,21 @@ async def test_revisions_minimum_status(
         pytest.param(
             "/modules/1/object/maatregel/version",
             Ref(ModuleMaatregelSpec, "maatregel_6_mod_1"),
-            "admin",
+            "beheerder",
             [Ref(GebiedSpec, "nature_west_v1"), Ref(GebiedSpec, "nature_east_v1")],
             id="module-with-same-gebied",
         ),
         pytest.param(
             "/modules/5/object/maatregel/version",
             Ref(ModuleMaatregelSpec, "maatregel_6_mod_5"),
-            "admin",
+            "beheerder",
             [Ref(GebiedSpec, "nature_south_v1")],
             id="module-with-different-target",
         ),
         pytest.param(
             "/modules/6/object/maatregel/version",
             Ref(ModuleMaatregelSpec, "maatregel_6_mod_6"),
-            "admin",
+            "beheerder",
             [Ref(ModuleGebiedSpec, "nature_west_v1_mod_6"), Ref(GebiedSpec, "nature_east_v1")],
             id="module-with-newer-version-of-target",
         ),

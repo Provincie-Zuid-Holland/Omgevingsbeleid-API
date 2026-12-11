@@ -35,12 +35,12 @@ def _payload(
     return body
 
 
-async def test_creates_a_module(admin: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+async def test_creates_a_module(beheerder: httpx2.AsyncClient, ctx: Context):
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
     manager_1: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "viewer"))
     manager_2: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "ambtenaar"))
 
-    response = await admin.post("/modules", json=_payload(manager_1, manager_2))
+    response = await beheerder.post("/modules", json=_payload(manager_1, manager_2))
 
     assert response.status_code == 200, response.text
     module_id: int = response.json()["module_id"]
@@ -55,15 +55,15 @@ async def test_creates_a_module(admin: httpx2.AsyncClient, ctx: Context):
     assert module.closed is False
     assert module.successful is False
     assert module.temporary_locked is False
-    assert module.created_by_id == admin_uuid
-    assert module.modified_by_id == admin_uuid
+    assert module.created_by_id == beheerder_uuid
+    assert module.modified_by_id == beheerder_uuid
 
 
-async def test_creates_an_initial_niet_actief_status(admin: httpx2.AsyncClient, ctx: Context):
-    admin_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "admin"))
+async def test_creates_an_initial_niet_actief_status(beheerder: httpx2.AsyncClient, ctx: Context):
+    beheerder_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "beheerder"))
     manager_1: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "viewer"))
 
-    response = await admin.post("/modules", json=_payload(manager_1))
+    response = await beheerder.post("/modules", json=_payload(manager_1))
 
     assert response.status_code == 200, response.text
     module_id: int = response.json()["module_id"]
@@ -71,13 +71,13 @@ async def test_creates_an_initial_niet_actief_status(admin: httpx2.AsyncClient, 
     statuses = await _statuses(ctx.session, module_id)
     assert len(statuses) == 1
     assert statuses[0].status == ModuleStatusCodeInternal.Niet_Actief
-    assert statuses[0].created_by_id == admin_uuid
+    assert statuses[0].created_by_id == beheerder_uuid
 
 
-async def test_creates_a_module_without_second_manager(admin: httpx2.AsyncClient, ctx: Context):
+async def test_creates_a_module_without_second_manager(beheerder: httpx2.AsyncClient, ctx: Context):
     manager_1: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "viewer"))
 
-    response = await admin.post("/modules", json=_payload(manager_1))
+    response = await beheerder.post("/modules", json=_payload(manager_1))
 
     assert response.status_code == 200, response.text
     module = await ctx.session.get(ModuleTable, response.json()["module_id"])
@@ -85,10 +85,10 @@ async def test_creates_a_module_without_second_manager(admin: httpx2.AsyncClient
     assert module.module_manager_2_id is None
 
 
-async def test_duplicate_managers_returns_400(admin: httpx2.AsyncClient, ctx: Context):
+async def test_duplicate_managers_returns_400(beheerder: httpx2.AsyncClient, ctx: Context):
     manager_1: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "viewer"))
 
-    response = await admin.post("/modules", json=_payload(manager_1, manager_1))
+    response = await beheerder.post("/modules", json=_payload(manager_1, manager_1))
 
     assert response.status_code == 400
     assert response.json()["detail"] == "Duplicate manager"
@@ -103,7 +103,7 @@ async def test_duplicate_managers_returns_400(admin: httpx2.AsyncClient, ctx: Co
         pytest.param({"module_manager_1_id": "not-a-uuid"}, id="manager-1-not-a-uuid"),
     ],
 )
-async def test_invalid_body_returns_422(admin: httpx2.AsyncClient, ctx: Context, overrides: dict):
+async def test_invalid_body_returns_422(beheerder: httpx2.AsyncClient, ctx: Context, overrides: dict):
     manager_1: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, "viewer"))
     body: dict = _payload(manager_1)
     for key, value in overrides.items():
@@ -112,7 +112,7 @@ async def test_invalid_body_returns_422(admin: httpx2.AsyncClient, ctx: Context,
         else:
             body[key] = value
 
-    response = await admin.post("/modules", json=body)
+    response = await beheerder.post("/modules", json=body)
 
     assert response.status_code == 422, response.text
 
@@ -122,7 +122,7 @@ async def test_invalid_body_returns_422(admin: httpx2.AsyncClient, ctx: Context,
     [
         pytest.param("client", 401, "Not authenticated", id="unauthenticated"),
         pytest.param("ambtenaar", 403, "Invalid user role", id="role-without-permission"),
-        pytest.param("admin", 200, None, id="user-with-permission"),
+        pytest.param("beheerder", 200, None, id="user-with-permission"),
     ],
 )
 async def test_permission_matrix(
