@@ -410,6 +410,7 @@ class PublicationActPackageReportTable(Base):
 
     filename: Mapped[str] = mapped_column(Unicode, nullable=False)
     source_document: Mapped[str] = mapped_column(UnicodeText)
+    source_report: Mapped[JSON] = mapped_column(JSON)
 
     main_outcome: Mapped[str] = mapped_column(Unicode, nullable=False)
     sub_delivery_id: Mapped[str] = mapped_column(String(80), nullable=False)
