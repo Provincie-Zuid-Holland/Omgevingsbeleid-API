@@ -357,6 +357,7 @@ class PublicationActPackageReportShort(BaseModel):
     report_status: str
     filename: str
     main_outcome: str
+    report_summary: list[str] | None = None
 
     created_date: datetime
 
@@ -370,6 +371,7 @@ class PublicationActPackageReport(BaseModel):
     report_status: str
     filename: str
     source_document: str
+    source_report: dict[str, Any]
     main_outcome: str
     sub_delivery_id: str
     sub_progress: str
