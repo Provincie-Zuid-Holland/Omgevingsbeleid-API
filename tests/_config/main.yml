@@ -349,7 +349,7 @@ columns:
     serializers: [ ]
     deserializers: [ ]
     nullable: true
-  # area_id used to store reference to the shape
+  # area_id used to store reference to the geometry
   area_id:
     name: area_id
     type: area_id

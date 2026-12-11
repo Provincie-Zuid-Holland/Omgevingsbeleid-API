@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime
 
+from geoalchemy2 import Geometry, WKBElement
 from sqlalchemy import ForeignKey, Index, Integer, LargeBinary, String, Unicode
 from sqlalchemy.orm import Mapped, deferred, mapped_column, relationship
 
@@ -16,7 +17,13 @@ class AreasTable(Base):
     created_date: Mapped[datetime]
     created_by_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
 
-    shape: Mapped[bytes | None] = deferred(mapped_column(LargeBinary(), nullable=True), raiseload=True)
+    geometry: Mapped[WKBElement | None] = deferred(
+        mapped_column(
+            Geometry(geometry_type="GEOMETRY", srid=28992, spatial_index=True),
+            nullable=True,
+        ),
+        raiseload=True,
+    )
     gml: Mapped[str] = deferred(mapped_column(String), raiseload=True)
 
     source_uuid: Mapped[uuid.UUID] = mapped_column(unique=True)

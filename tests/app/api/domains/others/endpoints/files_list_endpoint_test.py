@@ -17,7 +17,7 @@ async def test_lists_all_storage_files(admin: httpx2.AsyncClient, ctx: Context):
     )
 
 
-async def test_results_match_the_storage_file_model_shape(admin: httpx2.AsyncClient):
+async def test_results_match_the_storage_file_model_geometry(admin: httpx2.AsyncClient):
     results = (await admin.get("/storage-files")).json()["results"]
 
     assert results

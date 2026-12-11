@@ -109,7 +109,7 @@ class NewestInputGeoOnderverdelingUsedRule(ValidateModuleRule):
                             title=object_table.title,
                         ),
                         messages=[
-                            f"Area {area_current.id} does not use the latest known onderverdeling shape {onderverdeling.id}"
+                            f"Area {area_current.id} does not use the latest known onderverdeling geometry {onderverdeling.id}"
                         ],
                         severity=ValidateModuleSeverity.warning,
                     )

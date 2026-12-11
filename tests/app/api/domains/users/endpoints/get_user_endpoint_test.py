@@ -28,7 +28,7 @@ async def test_any_authenticated_user_can_fetch_a_user(ambtenaar: httpx2.AsyncCl
     assert response.json()["id"] == str(target.id)
 
 
-async def test_response_matches_the_user_model_shape(admin: httpx2.AsyncClient, ctx: Context):
+async def test_response_matches_the_user_model_geometry(admin: httpx2.AsyncClient, ctx: Context):
     target: UserSpec = ctx.f.find(Ref(UserSpec, "admin")).spec
 
     body: dict = (await admin.get(f"/users/{target.id}")).json()

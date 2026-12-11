@@ -116,7 +116,7 @@ async def test_pagination_caps_page_size_without_changing_total(client: httpx2.A
     assert len(page["results"]) == 2
 
 
-async def test_result_matches_the_response_model_shape(client: httpx2.AsyncClient, ctx: Context):
+async def test_result_matches_the_response_model_geometry(client: httpx2.AsyncClient, ctx: Context):
     model: type[BaseModel] = ctx.m.get_pydantic_model("beleidsdoel_basic")
 
     row: dict = (await client.get("/beleidsdoelen/valid/1")).json()["results"][0]

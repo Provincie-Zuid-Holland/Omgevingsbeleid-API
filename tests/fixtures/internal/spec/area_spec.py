@@ -32,7 +32,7 @@ class AreaSpec(Spec):
 
     # These will be filled if you just set Source_Ref
     source_id: uuid.UUID | None = None
-    shape: bytes | None = None
+    geometry: bytes | None = None
     gml: str = ""
     source_title: str = ""
     source_symbol: str | None = None
@@ -57,7 +57,7 @@ class AreaPrefillHandler(BasePrefillHandler[AreaSpec]):
         source: Record[InputGeoOnderverdelingSpec] = cast(Record[InputGeoOnderverdelingSpec], source_generic)
 
         record.spec.source_id = source.spec.id
-        record.spec.shape = source.spec.geometry
+        record.spec.geometry = source.spec.geometry
         record.spec.gml = source.spec.gml
         record.spec.source_title = source.spec.title
         record.spec.source_symbol = source.spec.symbol
@@ -76,7 +76,7 @@ class AreaPersistHandler(BasePersistHandler[AreaSpec]):
                 id=spec.id,
                 created_date=spec.created_date,
                 created_by_id=spec.created_by_id,
-                shape=spec.shape,
+                geometry=spec.geometry,
                 gml=spec.gml,
                 source_uuid=spec.source_id,
                 source_title=spec.source_title,

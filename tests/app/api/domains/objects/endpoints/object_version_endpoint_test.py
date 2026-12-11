@@ -47,7 +47,7 @@ async def test_unknown_uuid_returns_404(client: httpx2.AsyncClient):
     assert response.json()["detail"] == "object_uuid does not exist"
 
 
-async def test_response_matches_the_full_model_shape(client: httpx2.AsyncClient, ctx: Context):
+async def test_response_matches_the_full_model_geometry(client: httpx2.AsyncClient, ctx: Context):
     expected: BeleidsdoelSpec = ctx.f.find(Ref(BeleidsdoelSpec, "beleidsdoel_1_latest_valid")).spec
     model: type[BaseModel] = ctx.m.get_pydantic_model("beleidsdoel_full")
 

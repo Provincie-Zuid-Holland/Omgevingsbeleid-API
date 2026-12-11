@@ -1,8 +1,8 @@
 """Initial postgres setup
 
-Revision ID: 235e725d7bf1
+Revision ID: 6605c0f31b45
 Revises:
-Create Date: 2026-10-21 10:47:18.618776
+Create Date: 2026-12-11 12:38:17.943424
 
 """
 
@@ -10,10 +10,12 @@ from collections.abc import Sequence
 
 import sqlalchemy as sa
 
+import geoalchemy2
 from alembic import op
+from sqlalchemy.dialects import postgresql
 
 # revision identifiers, used by Alembic.
-revision: str = "235e725d7bf1"
+revision: str = "6605c0f31b45"
 down_revision: str | Sequence[str] | None = None
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
@@ -42,7 +44,11 @@ def upgrade() -> None:
         sa.Column("description", sa.String(), server_default="", nullable=False),
         sa.Column("created_date", sa.DateTime(), nullable=False),
         sa.Column("symbol", sa.String(), nullable=True),
-        sa.Column("geometry", sa.LargeBinary(), nullable=True),
+        sa.Column(
+            "geometry",
+            geoalchemy2.types.Geometry(srid=28992, dimension=2, from_text="ST_GeomFromEWKT", name="geometry"),
+            nullable=True,
+        ),
         sa.Column("geometry_hash", sa.Unicode(length=64), nullable=False),
         sa.Column("gml", sa.Unicode(), nullable=True),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_input_geo_onderverdeling")),
@@ -60,7 +66,11 @@ def upgrade() -> None:
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.Column("ref_id", sa.Integer(), nullable=False),
         sa.Column("Onderverdeling", sa.String(), nullable=False),
-        sa.Column("shape", sa.LargeBinary(), nullable=True),
+        sa.Column(
+            "geometry",
+            geoalchemy2.types.Geometry(srid=28992, dimension=2, from_text="ST_GeomFromEWKT", name="geometry"),
+            nullable=True,
+        ),
         sa.Column("symbol", sa.String(), nullable=False),
         sa.Column("werkingsgebied", sa.Unicode(length=265), nullable=False),
         sa.Column("werkingsgebied_id", sa.Uuid(), nullable=False),
@@ -89,7 +99,11 @@ def upgrade() -> None:
         sa.Column("created_date", sa.DateTime(), nullable=False),
         sa.Column("modified_date", sa.DateTime(), nullable=False),
         sa.Column("title", sa.String(), nullable=False),
-        sa.Column("shape", sa.LargeBinary(), nullable=True),
+        sa.Column(
+            "geometry",
+            geoalchemy2.types.Geometry(srid=28992, dimension=2, from_text="ST_GeomFromEWKT", name="geometry"),
+            nullable=True,
+        ),
         sa.Column("geometry_hash", sa.Unicode(length=64), nullable=True),
         sa.Column("gml", sa.Unicode(), nullable=True),
         sa.Column("symbol", sa.Unicode(length=265), nullable=False),
@@ -100,7 +114,11 @@ def upgrade() -> None:
         sa.Column("id", sa.Uuid(), nullable=False),
         sa.Column("created_date", sa.DateTime(), nullable=False),
         sa.Column("created_by_id", sa.Uuid(), nullable=False),
-        sa.Column("shape", sa.LargeBinary(), nullable=True),
+        sa.Column(
+            "geometry",
+            geoalchemy2.types.Geometry(srid=28992, dimension=2, from_text="ST_GeomFromEWKT", name="geometry"),
+            nullable=True,
+        ),
         sa.Column("gml", sa.String(), nullable=True),
         sa.Column("source_uuid", sa.Uuid(), nullable=False),
         sa.Column("source_id", sa.Integer(), nullable=True),
@@ -1134,11 +1152,17 @@ def downgrade() -> None:
     op.drop_index(op.f("ix_assets_lookup"), table_name="assets")
     op.drop_table("assets")
     op.drop_index(op.f("ix_areas_source_geometry_index"), table_name="areas")
+    op.drop_index("idx_areas_geometry", table_name="areas", postgresql_using="gist")
     op.drop_table("areas")
+    op.drop_index("idx_werkingsgebieden_geometry", table_name="werkingsgebieden", postgresql_using="gist")
     op.drop_table("werkingsgebieden")
     op.drop_table("users")
+    op.drop_index("idx_onderverdeling_geometry", table_name="onderverdeling", postgresql_using="gist")
     op.drop_table("onderverdeling")
     op.drop_table("input_geo_werkingsgebieden")
+    op.drop_index(
+        "idx_input_geo_onderverdeling_geometry", table_name="input_geo_onderverdeling", postgresql_using="gist"
+    )
     op.drop_table("input_geo_onderverdeling")
     op.drop_table("change_log")
     # ### end Alembic commands ###

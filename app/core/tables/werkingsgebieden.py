@@ -1,7 +1,8 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Column, ForeignKey, LargeBinary, Table, Unicode
+from geoalchemy2 import Geometry, WKBElement
+from sqlalchemy import Column, ForeignKey, Table, Unicode
 from sqlalchemy.orm import Mapped, deferred, mapped_column, relationship
 
 from app.core.db.base import Base
@@ -42,7 +43,13 @@ class InputGeoOnderverdelingenTable(Base):
     created_date: Mapped[datetime]
 
     symbol: Mapped[str | None]
-    geometry: Mapped[bytes | None] = deferred(mapped_column(LargeBinary(), nullable=True), raiseload=True)
+    geometry: Mapped[WKBElement | None] = deferred(
+        mapped_column(
+            Geometry(geometry_type="GEOMETRY", srid=28992, spatial_index=True),
+            nullable=True,
+        ),
+        raiseload=True,
+    )
     geometry_hash: Mapped[str] = mapped_column(Unicode(64))
     gml: Mapped[str] = deferred(mapped_column(Unicode), raiseload=True)
 
@@ -79,7 +86,13 @@ class SourceWerkingsgebiedenTable(Base):
     modified_date: Mapped[datetime]
 
     title: Mapped[str]
-    shape: Mapped[bytes | None] = deferred(mapped_column(LargeBinary(), nullable=True), raiseload=True)
+    geometry: Mapped[WKBElement | None] = deferred(
+        mapped_column(
+            Geometry(geometry_type="GEOMETRY", srid=28992, spatial_index=True),
+            nullable=True,
+        ),
+        raiseload=True,
+    )
     geometry_hash: Mapped[str] = mapped_column(Unicode(64), nullable=True)
     gml: Mapped[str] = deferred(mapped_column(Unicode), raiseload=True)
     symbol: Mapped[str] = mapped_column(Unicode(265))
@@ -96,7 +109,13 @@ class OnderverdelingTable(Base):
     ref_id: Mapped[int]
 
     title: Mapped[str] = mapped_column(name="Onderverdeling")
-    shape: Mapped[bytes | None] = deferred(mapped_column(LargeBinary(), nullable=True), raiseload=True)
+    geometry: Mapped[WKBElement | None] = deferred(
+        mapped_column(
+            Geometry(geometry_type="GEOMETRY", srid=28992, spatial_index=True),
+            nullable=True,
+        ),
+        raiseload=True,
+    )
     symbol: Mapped[str]
     werkingsgebied: Mapped[str] = mapped_column(Unicode(265))
     werkingsgebied_id: Mapped[uuid.UUID]

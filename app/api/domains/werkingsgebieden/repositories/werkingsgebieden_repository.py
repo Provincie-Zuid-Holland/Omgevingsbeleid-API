@@ -25,7 +25,7 @@ class WerkingsgebiedenRepository(BaseRepository):
         stmt = (
             select(SourceWerkingsgebiedenTable)
             .filter(SourceWerkingsgebiedenTable.title == title)
-            .options(undefer(SourceWerkingsgebiedenTable.shape))
+            .options(undefer(SourceWerkingsgebiedenTable.geometry))
             .order_by(desc(SourceWerkingsgebiedenTable.created_date))
         )
         return await self.fetch_first(

@@ -36,7 +36,7 @@ async def test_unknown_lineage_returns_404(client: httpx2.AsyncClient):
     assert response.json()["detail"] == "Object niet gevonden"
 
 
-async def test_results_match_the_response_model_shape(client: httpx2.AsyncClient, ctx: Context):
+async def test_results_match_the_response_model_geometry(client: httpx2.AsyncClient, ctx: Context):
     expected: ObjectRelatedFileSpec = ctx.f.find(Ref(ObjectRelatedFileSpec, "bd1_file1")).spec
 
     results = {r["id"]: r for r in (await client.get("/beleidsdoel/1/object-related-files")).json()}

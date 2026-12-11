@@ -13,11 +13,11 @@ from app.core.tables.werkingsgebieden import InputGeoOnderverdelingenTable
 # @todo: can we simplify this whole file now?
 class AreaGeometryRepository(AreaRepository, metaclass=ABCMeta):
     @abstractmethod
-    def _text_to_shape(self, key: str) -> str:
+    def _text_to_geometry(self, key: str) -> str:
         pass
 
     @abstractmethod
-    def _shape_to_text(self, column: str) -> str:
+    def _geometry_to_text(self, column: str) -> str:
         pass
 
     @abstractmethod
@@ -28,14 +28,14 @@ class AreaGeometryRepository(AreaRepository, metaclass=ABCMeta):
     def _calculate_hex(self, column: str) -> str:
         pass
 
-    async def get_shape_hash(self, session: AsyncSession, idx: uuid.UUID) -> str | None:
+    async def get_geometry_hash(self, session: AsyncSession, idx: uuid.UUID) -> str | None:
         # TODO to SQLAlchemy
         params = {
             "id": self._format_uuid(idx),
         }
         sql = f"""
             SELECT
-                {self._calculate_hex("shape")}
+                {self._calculate_hex("geometry")}
             FROM
                 areas
             WHERE
@@ -62,7 +62,7 @@ class AreaGeometryRepository(AreaRepository, metaclass=ABCMeta):
             id=idx,
             created_date=created_date,
             created_by_id=created_by_id,
-            shape=None,
+            geometry=None,
             gml=gml,
             source_uuid=onderverdeling.id,
             source_title=onderverdeling.title,
@@ -84,7 +84,7 @@ class AreaGeometryRepository(AreaRepository, metaclass=ABCMeta):
             UPDATE
                 areas
             SET
-                shape = (
+                geometry = (
                     SELECT
                         geometry
                     FROM
@@ -111,7 +111,7 @@ class AreaGeometryRepository(AreaRepository, metaclass=ABCMeta):
         sql = f"""
             SELECT
                 id, created_date, created_by,
-                {self._shape_to_text("shape")} AS shape,
+                {self._geometry_to_text("geometry")} AS geometry,
                 source_title, source_symbol
             FROM
                 areas
@@ -133,7 +133,7 @@ class AreaGeometryRepository(AreaRepository, metaclass=ABCMeta):
         sql = f"""
             SELECT
                 id, created_date, created_by,
-                {self._shape_to_text("shape")} AS shape,
+                {self._geometry_to_text("geometry")} AS geometry,
                 source_title, source_symbol
             FROM
                 areas

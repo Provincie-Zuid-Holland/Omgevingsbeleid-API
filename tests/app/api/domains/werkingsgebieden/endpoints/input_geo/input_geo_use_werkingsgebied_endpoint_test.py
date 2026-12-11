@@ -34,7 +34,7 @@ async def test_use_creates_gebieden_with_areas_for_each_onderverdeling(admin: ht
         )
     ).all()
     areas = (await ctx.s.scalars(select(AreasTable).where(AreasTable.id.in_([g.area_id for g in gebieden])))).all()
-    # An unchanged shape reuses the existing area, so compare on the shape's hash instead of the source id
+    # An unchanged geometry reuses the existing area, so compare on the geometry's hash instead of the source id
     onderverdelingen = [ctx.f.find(Ref(InputGeoOnderverdelingSpec, key)).spec for key in ["sea_v3", "river_v3"]]
     assert {a.source_geometry_hash for a in areas} == {o.geometry_hash[:64] for o in onderverdelingen}
 

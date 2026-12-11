@@ -29,7 +29,7 @@ async def test_returns_the_requested_storage_file(
     assert body["created_by_id"] == str(expected.created_by_id)
 
 
-async def test_response_matches_the_storage_file_model_shape(admin: httpx2.AsyncClient, ctx: Context):
+async def test_response_matches_the_storage_file_model_geometry(admin: httpx2.AsyncClient, ctx: Context):
     document_uuid: uuid.UUID = ctx.f.primary_key_uuid(Ref(StorageFileSpec, "file_1"))
 
     body: dict = (await admin.get(f"/storage-files/{document_uuid}")).json()

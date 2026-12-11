@@ -16,11 +16,11 @@ class WerkingsgebiedHash(BaseModel):
 
 class GeometryRepository(BaseRepository, metaclass=ABCMeta):
     @abstractmethod
-    def _text_to_shape(self, key: str) -> str:
+    def _text_to_geometry(self, key: str) -> str:
         pass
 
     @abstractmethod
-    def _shape_to_text(self, column: str) -> str:
+    def _geometry_to_text(self, column: str) -> str:
         pass
 
     @abstractmethod
@@ -49,7 +49,7 @@ class GeometryRepository(BaseRepository, metaclass=ABCMeta):
             UPDATE
                 input_geo_onderverdeling
             SET
-                geometry = {self._text_to_shape("geometry")}
+                geometry = {self._text_to_geometry("geometry")}
             WHERE
                 id = :id
             """

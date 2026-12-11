@@ -10,7 +10,7 @@ from app.core.tables.werkingsgebieden import InputGeoOnderverdelingenTable
 
 class InputGeoOnderverdelingRepository(BaseRepository, metaclass=ABCMeta):
     @abstractmethod
-    def _text_to_shape(self, key: str) -> str:
+    def _text_to_geometry(self, key: str) -> str:
         pass
 
     @abstractmethod
