@@ -21,7 +21,7 @@ class CreateUserEndpointBuilder(EndpointBuilder):
         api: ObjectApi,
     ) -> ConfiguredFastapiEndpoint:
         resolver_config: dict = endpoint_config.resolver_data
-        allowed_roles: list[str] = resolver_config.get("allowed_roles", [])
+        allowed_roles: dict[str, list[str]] = resolver_config.get("allowed_roles", {})
 
         context = CreateUserEndpointContext(
             allowed_roles=allowed_roles,

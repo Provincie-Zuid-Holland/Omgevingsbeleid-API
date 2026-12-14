@@ -33,7 +33,7 @@ class UserCreateResponse(BaseModel):
 
 
 class CreateUserEndpointContext(BaseEndpointContext):
-    allowed_roles: list[str] = Field(default_factory=list)
+    allowed_roles: dict[str, list[str]] = Field(default_factory=dict)
 
 
 @inject
@@ -47,6 +47,9 @@ async def post_create_user_endpoint(
 ) -> UserCreateResponse:
     permission_service.guard_valid_user(Permissions.user_can_create_user, logged_in_user)
 
+    allowed_roles: set[str] = {
+        role for user_role in logged_in_user.Roles for role in context.allowed_roles.get(user_role, [])
+    }
     password: str = user_service.generate_password()
 
     try:
@@ -56,7 +59,7 @@ async def post_create_user_endpoint(
             object_in.email,
             password,
             set(object_in.roles),
-            set(context.allowed_roles),
+            allowed_roles,
         )
     except ValueError as e:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(e))

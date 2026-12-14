@@ -36,6 +36,12 @@ class PublicationPackagePdf(BaseModel):
     mutation_strategy: MutationStrategy | None = None
 
 
+PDF_FILENAME_SUFFIXES: dict[MutationStrategy, str] = {
+    MutationStrategy.RENVOOI: "renvooi",
+    MutationStrategy.REPLACE: "geconsolideerd",
+}
+
+
 @inject
 async def post_create_version_pdf_endpoint(
     version: Annotated[PublicationVersionTable, Depends(depends_publication_version)],
@@ -79,7 +85,7 @@ async def post_create_version_pdf_endpoint(
         )
 
         mutation_strategy: MutationStrategy = object_in.mutation_strategy or MutationStrategy(version.mutation_strategy)
-        filename: str = f"{zip_data.filename.removesuffix('.zip')}-{mutation_strategy.value}.pdf"
+        filename: str = f"{zip_data.Filename.removesuffix('.zip')}-{PDF_FILENAME_SUFFIXES[mutation_strategy]}.pdf"
         response = Response(
             content=pdf_content,
             media_type="application/pdf",

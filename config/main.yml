@@ -15,6 +15,23 @@ sort_default_object_id: &sort_default_object_id
     order: asc
   allowed_columns: *sort_allowed_object_columns
 
+user_allowed_roles: &user_allowed_roles
+  "Technisch Beheerder":
+    - "Ambtelijk opdrachtgever"
+    - "Basic"
+    - "Behandelend Ambtenaar"
+    - "Portefeuillehouder"
+    - "Publiceerder"
+    - "Regisseur Omgevingsbeleid"
+    - "Technisch Beheerder"
+  "Regisseur Omgevingsbeleid":
+    - "Ambtelijk opdrachtgever"
+    - "Basic"
+    - "Behandelend Ambtenaar"
+    - "Portefeuillehouder"
+    - "Publiceerder"
+    - "Regisseur Omgevingsbeleid"
+
 validate_rules:
   module:
     area_designation_ref_check:
@@ -75,6 +92,7 @@ validate_rules:
         - beleidsdoel
         - beleidskeuze
         - maatregel
+        - verplicht_programma
     newest_input_geo_onderverdeling_used:
       object_type: gebied
       field: area_id
@@ -86,6 +104,7 @@ validate_rules:
       beleidskeuze: beleidskeuze_module_validate
       document: document_module_validate
       maatregel: maatregel_module_validate
+      verplicht_programma: verplicht_programma_module_validate
       programma_algemeen: programma_module_validate
       visie_algemeen: visie_algemeen_module_validate
       gebied: gebied_module_validate
@@ -121,6 +140,7 @@ validate_rules:
         - beleidsdoel
         - beleidskeuze
         - maatregel
+        - verplicht_programma
     required_object_fields:
       omgevingsvisie:
         ambitie: ambitie_module_validate
@@ -131,8 +151,12 @@ validate_rules:
       programma:
         document: document_module_validate
         maatregel: maatregel_publication_validate
+        verplicht_programma: verplicht_programma_module_validate
         programma_algemeen: programma_module_validate
         beleidsdoel: beleidsdoel_module_validate
+    targeted_object_exists:
+      targets:
+        verplicht_programma: target_codes
     themas_check:
       field: themas
 
@@ -175,13 +199,7 @@ api:
                 - email
         - resolver: create_user
           resolver_data:
-            allowed_roles:
-              - "Ambtelijk opdrachtgever"
-              - "Basic"
-              - "Behandelend Ambtenaar"
-              - "Portefeuillehouder"
-              - "Regisseur Omgevingsbeleid"
-
+            allowed_roles: *user_allowed_roles
     - prefix: /users/search
       endpoints:
         - resolver: search_users
@@ -198,12 +216,7 @@ api:
         - resolver: get_user
         - resolver: edit_user
           resolver_data:
-            allowed_roles:
-              - "Ambtelijk opdrachtgever"
-              - "Basic"
-              - "Behandelend Ambtenaar"
-              - "Portefeuillehouder"
-              - "Regisseur Omgevingsbeleid"
+            allowed_roles: *user_allowed_roles
         - resolver: reset_user_password
           resolver_data:
             path: /reset-password
@@ -247,6 +260,7 @@ api:
                   - beleidsdoel
                   - beleidskeuze
                   - maatregel
+                  - verplicht_programma
               acknowledged_relations:
                 - allowed_object_types:
                   - beleidskeuze
@@ -330,6 +344,7 @@ api:
               - beleidsdoel
               - beleidskeuze
               - maatregel
+              - verplicht_programma
               - beleidsregel
               - gebiedsprogramma
               - visie_algemeen
@@ -346,6 +361,7 @@ api:
               - beleidsdoel
               - beleidskeuze
               - maatregel
+              - verplicht_programma
               - beleidsregel
               - gebiedsprogramma
               - visie_algemeen
@@ -395,6 +411,7 @@ api:
               - beleidskeuze
               - document
               - maatregel
+              - verplicht_programma
               - beleidsregel
               - gebiedsprogramma
               - wettelijke_taak
@@ -804,6 +821,8 @@ users_permissions:
     - module_can_add_new_object_to_module
     - module_can_add_existing_object_to_module
     - module_can_edit_module_object_context
+    # storage file
+    - storage_file_can_upload_files
   "Regisseur Omgevingsbeleid":
     # Atemporal Object
     - atemporal_can_create_object
