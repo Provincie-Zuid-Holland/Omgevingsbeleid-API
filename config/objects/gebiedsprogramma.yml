@@ -266,7 +266,7 @@ models:
             wrapped_with_relation_data: true
           - object_type: beleidsuitwerking
             object_id: beleidsuitwerking
-            to_field: "Beleidsuitwerkingen"
+            to_field: "beleidsuitwerkingen"
             model_id: beleidsuitwerking_minimal
             wrapped_with_relation_data: true
       foreign_keys_extender:

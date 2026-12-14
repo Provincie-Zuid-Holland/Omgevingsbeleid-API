@@ -48,7 +48,7 @@ async def post_create_user_endpoint(
     permission_service.guard_valid_user(Permissions.user_can_create_user, logged_in_user)
 
     allowed_roles: set[str] = {
-        role for user_role in logged_in_user.Roles for role in context.allowed_roles.get(user_role, [])
+        role for user_role in logged_in_user.roles for role in context.allowed_roles.get(user_role, [])
     }
     password: str = user_service.generate_password()
 

@@ -118,8 +118,8 @@ async def test_edit_user_same_email_is_allowed(beheerder: httpx2.AsyncClient, ta
         pytest.param("beheerder", False, {"name": "X"}, 400, "User does not exist", id="user_does_not_exist"),
         # The resulting email must be valid (EditUser has no field validator, so this is a 400, not 422).
         pytest.param("beheerder", True, {"email": "not-an-email"}, 400, "Invalid email", id="invalid_email"),
-        # "Technisch Beheerder" is not in the resolver's allowed_roles.
-        pytest.param("beheerder", True, {"roles": ["Technisch Beheerder"]}, 400, "Invalid Roles", id="disallowed_role"),
+        # "Technisch Beheerder" is not in the regisseur's allowed_roles.
+        pytest.param("regisseur", True, {"roles": ["Technisch Beheerder"]}, 400, "Invalid Roles", id="disallowed_role"),
         # Roles must not be empty.
         pytest.param("beheerder", True, {"roles": []}, 400, "At least one role is required", id="no_roles"),
     ],
@@ -144,17 +144,17 @@ async def test_edit_user_rejected(
 @pytest.mark.parametrize(
     "client_fixture, target_key, payload, expected_status",
     [
-        pytest.param("regisseur", "publiceerder", {"IsActive": False}, 200, id="regisseur_deactivates_publiceerder"),
-        pytest.param("regisseur", "viewer", {"Roles": ["Publiceerder"]}, 200, id="regisseur_assigns_publiceerder"),
-        pytest.param("regisseur", "beheerder", {"IsActive": False}, 400, id="regisseur_deactivates_beheerder"),
-        pytest.param("regisseur", "beheerder", {"Roles": ["Basic"]}, 400, id="regisseur_removes_beheerder_role"),
-        pytest.param("regisseur", "viewer", {"Roles": ["Technisch Beheerder"]}, 400, id="regisseur_assigns_beheerder"),
-        pytest.param("beheerder", "publiceerder", {"IsActive": False}, 200, id="beheerder_deactivates_publiceerder"),
-        pytest.param("beheerder", "viewer", {"Roles": ["Technisch Beheerder"]}, 200, id="beheerder_assigns_beheerder"),
-        pytest.param("beheerder", "regisseur", {"IsActive": False}, 200, id="beheerder_deactivates_regisseur"),
+        pytest.param("regisseur", "publiceerder", {"is_active": False}, 200, id="regisseur_deactivates_publiceerder"),
+        pytest.param("regisseur", "viewer", {"roles": ["Publiceerder"]}, 200, id="regisseur_assigns_publiceerder"),
+        pytest.param("regisseur", "beheerder", {"is_active": False}, 400, id="regisseur_deactivates_beheerder"),
+        pytest.param("regisseur", "beheerder", {"roles": ["Basic"]}, 400, id="regisseur_removes_beheerder_role"),
+        pytest.param("regisseur", "viewer", {"roles": ["Technisch Beheerder"]}, 400, id="regisseur_assigns_beheerder"),
+        pytest.param("beheerder", "publiceerder", {"is_active": False}, 200, id="beheerder_deactivates_publiceerder"),
+        pytest.param("beheerder", "viewer", {"roles": ["Technisch Beheerder"]}, 200, id="beheerder_assigns_beheerder"),
+        pytest.param("beheerder", "regisseur", {"is_active": False}, 200, id="beheerder_deactivates_regisseur"),
     ],
 )
-def test_edit_user_per_logged_in_role(
+async def test_edit_user_per_logged_in_role(
     request: FixtureRequest,
     ctx: Context,
     client_fixture: str,
@@ -162,8 +162,8 @@ def test_edit_user_per_logged_in_role(
     payload: dict,
     expected_status: int,
 ):
-    test_client: TestClient = request.getfixturevalue(client_fixture)
+    test_client: httpx2.AsyncClient = request.getfixturevalue(client_fixture)
     target: uuid.UUID = ctx.f.primary_key_uuid(Ref(UserSpec, target_key))
 
-    response = test_client.post(f"/users/{target}", json=payload)
+    response = await test_client.post(f"/users/{target}", json=payload)
     assert response.status_code == expected_status, response.text

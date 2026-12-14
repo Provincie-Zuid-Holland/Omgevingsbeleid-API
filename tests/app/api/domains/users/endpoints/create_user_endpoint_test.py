@@ -86,9 +86,9 @@ async def test_create_user_duplicate_email(beheerder: httpx2.AsyncClient, sessio
         pytest.param("client", _payload(email="anon@pzh.nl"), 401, "Not authenticated", id="unauthenticated"),
         # Ambtenaar lacks `user_can_create_user`.
         pytest.param("ambtenaar", _payload(email="forbidden@pzh.nl"), 403, "Invalid user role", id="no_permission"),
-        # "Technisch Beheerder" is not in the resolver's allowed_roles.
+        # "Technisch Beheerder" is not in the regisseur's allowed_roles.
         pytest.param(
-            "beheerder",
+            "regisseur",
             _payload(email="wrongrole@pzh.nl", roles=["Technisch Beheerder"]),
             422,
             "Invalid Roles",
@@ -127,18 +127,18 @@ async def test_create_user_rejected(
     "client_fixture, roles, expected_status",
     [
         pytest.param("regisseur", ["Publiceerder"], 200, id="regisseur_creates_publiceerder"),
-        pytest.param("regisseur", ["Technisch Beheerder"], 400, id="regisseur_creates_beheerder"),
-        pytest.param("regisseur", ["Basic", "Technisch Beheerder"], 400, id="regisseur_creates_mixed_with_beheerder"),
+        pytest.param("regisseur", ["Technisch Beheerder"], 422, id="regisseur_creates_beheerder"),
+        pytest.param("regisseur", ["Basic", "Technisch Beheerder"], 422, id="regisseur_creates_mixed_with_beheerder"),
         pytest.param("beheerder", ["Publiceerder"], 200, id="beheerder_creates_publiceerder"),
     ],
 )
-def test_create_user_per_logged_in_role(
+async def test_create_user_per_logged_in_role(
     request: FixtureRequest,
     client_fixture: str,
     roles: list[str],
     expected_status: int,
 ):
-    test_client: TestClient = request.getfixturevalue(client_fixture)
+    test_client: httpx2.AsyncClient = request.getfixturevalue(client_fixture)
 
-    response = test_client.post("/users", json=_payload(Roles=roles))
+    response = await test_client.post("/users", json=_payload(roles=roles))
     assert response.status_code == expected_status, response.text

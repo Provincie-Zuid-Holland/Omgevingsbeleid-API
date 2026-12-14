@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.domains.publications.services.validate_publication.validate_publication_service import (
     ValidatePublicationError,
@@ -21,17 +21,17 @@ class TargetedObjectExistsRule(ValidatePublicationRule):
             TargetedObjectExistsRuleConfig,
         )
 
-    def validate(self, db: Session, request: ValidatePublicationRequest) -> list[ValidatePublicationError]:
+    async def validate(self, db: AsyncSession, request: ValidatePublicationRequest) -> list[ValidatePublicationError]:
         errors: list[ValidatePublicationError] = []
 
-        for object_current in request.input_data.Publication_Data.all_objects:
-            field: str | None = self._config.targets.get(object_current.get("Object_Type"))
+        for object_current in request.input_data.publication_data.all_objects:
+            field: str | None = self._config.targets.get(object_current.get("object_type"))
             if not field:
                 continue
 
             target_codes: list[str] = object_current.get(field) or []
             missing_codes: list[str] = [
-                code for code in target_codes if code not in request.input_data.Publication_Data.all_object_codes
+                code for code in target_codes if code not in request.input_data.publication_data.all_object_codes
             ]
             if not missing_codes:
                 continue
@@ -40,10 +40,10 @@ class TargetedObjectExistsRule(ValidatePublicationRule):
                 ValidatePublicationError(
                     rule="targeted_object_exists_rule",
                     object=ValidatePublicationObject(
-                        code=object_current.get("Code"),
-                        object_id=object_current.get("Object_ID"),
-                        object_type=object_current.get("Object_Type"),
-                        title=object_current.get("Title", ""),
+                        code=object_current.get("code"),
+                        object_id=object_current.get("object_id"),
+                        object_type=object_current.get("object_type"),
+                        title=object_current.get("title", ""),
                     ),
                     messages=[f"Targeted object {code} can't be found in publication" for code in missing_codes],
                 )

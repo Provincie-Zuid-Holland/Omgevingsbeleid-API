@@ -49,15 +49,15 @@ def load(col: Collector) -> None:
             ),
             UserSpec(
                 key="regisseur",
-                Gebruikersnaam="regisseur",
-                Email="regisseur@pzh.nl",
-                Roles=["Regisseur Omgevingsbeleid"],
+                name="regisseur",
+                email="regisseur@pzh.nl",
+                roles=["Regisseur Omgevingsbeleid"],
             ),
             UserSpec(
                 key="publiceerder",
-                Gebruikersnaam="publiceerder",
-                Email="publiceerder@pzh.nl",
-                Roles=["Publiceerder"],
+                name="publiceerder",
+                email="publiceerder@pzh.nl",
+                roles=["Publiceerder"],
             ),
         ]
     )

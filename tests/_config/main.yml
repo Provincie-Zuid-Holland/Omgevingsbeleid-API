@@ -55,14 +55,6 @@ model_map: &model_map
   verplicht_programma: verplicht_programma_basic
 
 user_allowed_roles: &user_allowed_roles
-  "Superuser":
-    - "Ambtelijk opdrachtgever"
-    - "Basic"
-    - "Behandelend Ambtenaar"
-    - "Portefeuillehouder"
-    - "Publiceerder"
-    - "Regisseur Omgevingsbeleid"
-    - "Technisch Beheerder"
   "Technisch Beheerder":
     - "Ambtelijk opdrachtgever"
     - "Basic"

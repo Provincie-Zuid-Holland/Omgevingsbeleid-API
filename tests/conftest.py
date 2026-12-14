@@ -203,6 +203,6 @@ def beheerder(_test_env: Context, security: Security) -> httpx2.AsyncClient:
 
 
 @pytest.fixture()
-def regisseur(_test_env: Context, security: Security) -> Generator[TestClient]:
+def regisseur(_test_env: Context, security: Security) -> httpx2.AsyncClient:
     regisseur_uuid: uuid.UUID = _test_env.fixtures.primary_key_uuid(Ref(UserSpec, "regisseur"))
-    yield from _client_logged_in_as(security, regisseur_uuid)
+    return _client_logged_in_as(security, regisseur_uuid)

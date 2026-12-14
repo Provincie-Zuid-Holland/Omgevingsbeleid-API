@@ -85,7 +85,7 @@ async def post_create_version_pdf_endpoint(
         )
 
         mutation_strategy: MutationStrategy = object_in.mutation_strategy or MutationStrategy(version.mutation_strategy)
-        filename: str = f"{zip_data.Filename.removesuffix('.zip')}-{PDF_FILENAME_SUFFIXES[mutation_strategy]}.pdf"
+        filename: str = f"{zip_data.filename.removesuffix('.zip')}-{PDF_FILENAME_SUFFIXES[mutation_strategy]}.pdf"
         response = Response(
             content=pdf_content,
             media_type="application/pdf",
