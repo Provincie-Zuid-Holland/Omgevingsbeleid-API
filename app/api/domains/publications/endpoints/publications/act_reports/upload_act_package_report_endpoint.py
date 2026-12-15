@@ -85,7 +85,6 @@ class FileParser:
                 report_status=report_status,
                 filename=filename,
                 source_document=content.decode("utf-8"),
-                source_report=report.model_dump(mode="json"),
                 main_outcome=report.uitkomst,
                 sub_delivery_id=report.verslag.id_levering,
                 sub_progress=report.verslag.voortgang or "",
