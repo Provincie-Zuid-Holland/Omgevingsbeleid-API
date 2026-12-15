@@ -11,6 +11,7 @@ from app.api.domains.publications.repositories.publication_act_package_repositor
     PublicationActPackageRepository,
 )
 from app.api.domains.publications.repositories.publication_act_report_repository import PublicationActReportRepository
+from app.api.domains.publications.services.act_package.report import ActPackageReportParser
 from app.api.domains.publications.types.api_input_data import ActFrbr
 from app.api.domains.publications.types.enums import ReportStatusType
 from app.api.domains.publications.types.lvbb_report import LvbbReport
@@ -68,6 +69,9 @@ async def get_list_act_package_reports_endpoint(
     package_repository: Annotated[
         PublicationActPackageRepository, Depends(Provide[ApiContainer.publication.act_package_repository])
     ],
+    act_package_report_parser: Annotated[
+        ActPackageReportParser, Depends(Provide[ApiContainer.act_package_report_parser])
+    ],
     user: Annotated[
         UsersTable,
         Depends(
@@ -88,17 +92,17 @@ async def get_list_act_package_reports_endpoint(
     )
 
     results: list[PublicationActPackageReportShort] = []
-    for r in paginated_result.items:
+    for result in paginated_result.items:
         report_summary: list[str] = []
-        if r.source_document:
-            report: LvbbReport = LvbbReport.from_xml(r.source_document)
-            for m in report.verslag.meldingen:
-                report_summary.append(f"code: {m.code}")
-                report_summary.append(f"beschrijving: {m.beschrijving}")
-                for u in m.metadata:
+        if result.source_document:
+            report: LvbbReport = act_package_report_parser.parse(result.source_document)
+            for melding in report.verslag.meldingen:
+                report_summary.append(f"code: {melding.code}")
+                report_summary.append(f"beschrijving: {melding.beschrijving}")
+                for u in melding.metadata:
                     report_summary.append(f"{u.property}: {u.value}")
 
-        report_short: PublicationActPackageReportShort = PublicationActPackageReportShort.model_validate(r)
+        report_short: PublicationActPackageReportShort = PublicationActPackageReportShort.model_validate(result)
         report_short.report_summary = report_summary
         results.append(report_short)
 
