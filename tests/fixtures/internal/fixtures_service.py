@@ -31,6 +31,8 @@ from tests.fixtures.data import (
     d310_publications_module_1,
     d311_publications_module_4,
     d320_publication_packages,
+    d321_publication_act_reports,
+    d330_publication_stateful,
 )
 from tests.fixtures.internal.services.collector import Collector
 from tests.fixtures.internal.services.linker_service import LinkerService
@@ -71,6 +73,8 @@ class FixturesService:
             d310_publications_module_1.load,
             d311_publications_module_4.load,
             d320_publication_packages.load,
+            d321_publication_act_reports.load,
+            d330_publication_stateful.load,
         ]
 
         collector: Collector = Collector()

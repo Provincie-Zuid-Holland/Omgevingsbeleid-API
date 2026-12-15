@@ -287,6 +287,14 @@ api:
                 - publication_type
                 - document_type
                 - module_title
+    - prefix: /publication-act-packages/{act_package_id}
+      endpoints:
+        - resolver: upload_publication_act_package_report
+          resolver_data:
+            path: /report
+    - prefix: /publication-act-reports
+      endpoints:
+        - resolver: list_publication_act_package_reports
     - prefix: /input-geo/werkingsgebieden
       endpoints:
         - resolver: input_geo_latest_werkingsgebieden

@@ -70,7 +70,7 @@ async def get_list_act_package_reports_endpoint(
         PublicationActPackageRepository, Depends(Provide[ApiContainer.publication.act_package_repository])
     ],
     act_package_report_parser: Annotated[
-        ActPackageReportParser, Depends(Provide[ApiContainer.act_package_report_parser])
+        ActPackageReportParser, Depends(Provide[ApiContainer.publication.act_package_report_parser])
     ],
     user: Annotated[
         UsersTable,

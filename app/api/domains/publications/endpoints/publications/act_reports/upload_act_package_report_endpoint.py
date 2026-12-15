@@ -11,6 +11,7 @@ from app.api.api_container import ApiContainer
 from app.api.dependencies import depends_db_session
 from app.api.domains.publications.dependencies import depends_publication_act_package
 from app.api.domains.publications.repositories.publication_act_report_repository import PublicationActReportRepository
+from app.api.domains.publications.services.act_package.report import ActPackageReportParser
 from app.api.domains.publications.types.enums import (
     PackageType,
     ProcedureType,
@@ -44,10 +45,12 @@ class FileParser:
     def __init__(
         self,
         act_package: PublicationActPackageTable,
+        act_package_report_parser: ActPackageReportParser,
         created_by_id: uuid.UUID,
         timepoint: datetime,
     ):
         self._act_package: PublicationActPackageTable = act_package
+        self._act_package_report_parser: ActPackageReportParser = act_package_report_parser
         self._created_by_id: uuid.UUID = created_by_id
         self._timepoint: datetime = timepoint
         self._namespaces: dict[str, str] = {
@@ -69,9 +72,9 @@ class FileParser:
 
     def _parse_report_xml(self, content: bytes, filename: str) -> PublicationActPackageReportTable:
         try:
-            report = LvbbReport.from_xml(content)
+            report: LvbbReport = self._act_package_report_parser.parse(content.decode("utf-8"))
 
-            report_status = ReportStatusType.FAILED
+            report_status: ReportStatusType = ReportStatusType.FAILED
             if report.uitkomst == "succes":
                 report_status = ReportStatusType.VALID
 
@@ -102,6 +105,7 @@ class EndpointHandler:
         self,
         session: AsyncSession,
         report_repository: PublicationActReportRepository,
+        act_package_report_parser: ActPackageReportParser,
         user: UsersTable,
         uploaded_files: list[UploadFile],
         act_package: PublicationActPackageTable,
@@ -115,6 +119,7 @@ class EndpointHandler:
         self._starting_status: ReportStatusType = ReportStatusType(self._act_package.report_status)
         self._file_parser: FileParser = FileParser(
             act_package=act_package,
+            act_package_report_parser=act_package_report_parser,
             created_by_id=user.id,
             timepoint=self._timepoint,
         )
@@ -276,12 +281,16 @@ async def post_upload_act_package_report_endpoint(
             Provide[ApiContainer.publication.act_report_repository],
         ),
     ],
+    act_package_report_parser: Annotated[
+        ActPackageReportParser, Depends(Provide[ApiContainer.publication.act_package_report_parser])
+    ],
     session: Annotated[AsyncSession, Depends(depends_db_session)],
     uploaded_files: Annotated[list[UploadFile], File(...)],
 ) -> UploadPackageReportResponse:
     handler: EndpointHandler = EndpointHandler(
         session,
         report_repository,
+        act_package_report_parser,
         user,
         uploaded_files,
         act_package,
