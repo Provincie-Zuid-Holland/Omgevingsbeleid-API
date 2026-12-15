@@ -371,7 +371,6 @@ class PublicationActPackageReport(BaseModel):
     report_status: str
     filename: str
     source_document: str
-    source_report: dict[str, Any]
     main_outcome: str
     sub_delivery_id: str
     sub_progress: str

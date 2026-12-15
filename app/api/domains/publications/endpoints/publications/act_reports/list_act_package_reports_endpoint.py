@@ -17,8 +17,12 @@ from app.api.domains.publications.types.lvbb_report import LvbbReport
 from app.api.domains.publications.types.models import PublicationActPackageReportShort
 from app.api.domains.users.dependencies import depends_current_user_with_permission_curried
 from app.api.permissions import Permissions
-from app.api.utils.pagination import PagedResponse, SimplePagination
-from app.core.tables.publications import PublicationActPackageTable, PublicationActVersionTable
+from app.api.utils.pagination import PagedResponse, PaginatedQueryResult, SimplePagination
+from app.core.tables.publications import (
+    PublicationActPackageReportTable,
+    PublicationActPackageTable,
+    PublicationActVersionTable,
+)
 from app.core.tables.users import UsersTable
 
 
@@ -75,7 +79,7 @@ async def get_list_act_package_reports_endpoint(
     act_package_id: uuid.UUID | None = None,
     report_status: ReportStatusType | None = None,
 ) -> PublicationActPackageReportsResponse:
-    paginated_result = await report_repository.get_with_filters(
+    paginated_result: PaginatedQueryResult[PublicationActPackageReportTable] = await report_repository.get_with_filters(
         session=session,
         act_package_id=act_package_id,
         report_status=report_status,
@@ -86,8 +90,8 @@ async def get_list_act_package_reports_endpoint(
     results: list[PublicationActPackageReportShort] = []
     for r in paginated_result.items:
         report_summary: list[str] = []
-        if r.source_report:
-            report: LvbbReport = LvbbReport.model_validate(r.source_report)
+        if r.source_document:
+            report: LvbbReport = LvbbReport.from_xml(r.source_document)
             for m in report.verslag.meldingen:
                 report_summary.append(f"code: {m.code}")
                 report_summary.append(f"beschrijving: {m.beschrijving}")

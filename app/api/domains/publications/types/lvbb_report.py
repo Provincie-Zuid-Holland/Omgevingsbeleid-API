@@ -50,7 +50,8 @@ class Melding(BaseModel):
             categorie=_text_from_xpath(element, "stop:categorie"),
             beschrijving=_text_from_xpath(element, "stop:beschrijving"),
             metadata=[
-                Uitspraak.from_element(e) for e in element.xpath("stop:metadata/stop:uitspraak", namespaces=LVBB_REPORT_NAMESPACES)
+                Uitspraak.from_element(e)
+                for e in element.xpath("stop:metadata/stop:uitspraak", namespaces=LVBB_REPORT_NAMESPACES)
             ],
         )
 
@@ -77,7 +78,8 @@ class Verslag(BaseModel):
             voortgang=_text_from_xpath(element, "lvbb:voortgang"),
             uitkomst=_text_from_xpath(element, "lvbb:uitkomst"),
             meldingen=[
-                Melding.from_element(e) for e in element.xpath("lvbb:meldingen/lvbb:melding", namespaces=LVBB_REPORT_NAMESPACES)
+                Melding.from_element(e)
+                for e in element.xpath("lvbb:meldingen/lvbb:melding", namespaces=LVBB_REPORT_NAMESPACES)
             ],
         )
 
