@@ -17,13 +17,14 @@ def _get_ref(ctx: Context, spec: type[Spec], key: str) -> str:
 async def test_lists_the_unified_packages(beheerder: httpx2.AsyncClient, ctx: Context):
     env_prod = _get_ref(ctx, PublicationEnvironmentSpec, "publication_environment_prod")
     env_pre = _get_ref(ctx, PublicationEnvironmentSpec, "publication_environment_pre")
+    env_stateful = _get_ref(ctx, PublicationEnvironmentSpec, "publication_environment_stateful")
 
     response = await beheerder.get("/publication-packages")
 
     assert response.status_code == 200, response.text
     body = response.json()
-    assert len(body["results"]) == 4
-    assert {str(e) for e in {env_prod, env_pre}} == {r["environment_id"] for r in body["results"]}
+    assert len(body["results"]) == 5
+    assert {str(e) for e in {env_prod, env_pre, env_stateful}} == {r["environment_id"] for r in body["results"]}
     assert {"omgevingsvisie", "programma"} == {r["document_type"] for r in body["results"]}
     assert {1, 4} == {r["module_id"] for r in body["results"]}
 
@@ -33,7 +34,12 @@ async def test_lists_the_unified_packages(beheerder: httpx2.AsyncClient, ctx: Co
     [
         pytest.param(
             "publication_type=act",
-            ["act_package_programma_validation", "act_package_visie_publication", "act_package_visie_validation"],
+            [
+                "act_package_programma_validation",
+                "act_package_visie_publication",
+                "act_package_visie_validation",
+                "act_package_stateful_publication",
+            ],
             [],
             id="publication_type-act",
         ),
@@ -57,13 +63,13 @@ async def test_lists_the_unified_packages(beheerder: httpx2.AsyncClient, ctx: Co
         ),
         pytest.param(
             "package_type=publication",
-            ["act_package_visie_publication"],
+            ["act_package_visie_publication", "act_package_stateful_publication"],
             ["announcement_package_visie_publication"],
             id="package_type",
         ),
         pytest.param(
             "document_type=omgevingsvisie",
-            ["act_package_visie_publication", "act_package_visie_validation"],
+            ["act_package_visie_publication", "act_package_visie_validation", "act_package_stateful_publication"],
             ["announcement_package_visie_publication"],
             id="document_type",
         ),
