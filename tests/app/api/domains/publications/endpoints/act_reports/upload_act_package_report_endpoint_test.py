@@ -33,7 +33,6 @@ async def _package(ctx: Context) -> PublicationActPackageTable:
 
 
 async def _report_file(ctx: Context, file_name: str) -> tuple[str, tuple[str, bytes, str]]:
-    """The report file with its idLevering set to the delivery id of the seeded package."""
     package = await _package(ctx)
     content: str = (FILES_DIR / file_name).read_text()
     content = re.sub(r"<lvbb:idLevering>[^<]*<", f"<lvbb:idLevering>{package.delivery_id}<", content)
