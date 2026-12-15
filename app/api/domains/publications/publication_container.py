@@ -1,6 +1,7 @@
 from dependency_injector import containers, providers
 
 import app.api.domains.publications.services.act_package as act_package_services
+import app.api.domains.publications.services.act_package.report as act_package_report_services
 import app.api.domains.publications.services.announcement_package as announcement_package_services
 import app.api.domains.publications.services.assets as assets_services
 import app.api.domains.publications.services.assets as publication_asset_services
@@ -235,3 +236,5 @@ class PublicationContainer(containers.DeclarativeContainer):
         doc_frbr_provider=doc_frbr_provider,
         state_loader=state_loader,
     )
+
+    act_package_report_parser = providers.Singleton(act_package_report_services.ActPackageReportParser)
