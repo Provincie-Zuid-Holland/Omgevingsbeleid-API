@@ -1,4 +1,6 @@
 import logging
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
 
 import sqlalchemy
 import sqlalchemy.exc
@@ -27,15 +29,20 @@ class FastAPIBuilder:
     def build(self, container: ApiContainer, routes: list[ConfiguredFastapiEndpoint]) -> FastAPI:
         init_logging()
 
+        @asynccontextmanager
+        async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
+            yield
+            await container.db_engine().dispose()
+
         app: FastAPI = FastAPI(
             generate_unique_id_function=_generate_unique_id_function,
+            lifespan=lifespan,
         )
         app.container = container
 
         self._add_routes(app, routes)
         app.openapi = self._configure_openapi(
             app,
-            container.config.PROJECT_VERSION(),
             container.config.PROJECT_NAME(),
             container.config.PROJECT_DESC(),
             container.config.OPENAPI_LOGO(),
@@ -73,7 +80,6 @@ class FastAPIBuilder:
     def _configure_openapi(
         self,
         app: FastAPI,
-        project_version: str,
         project_name: str,
         project_description: str,
         openapi_logo: str,
@@ -84,7 +90,7 @@ class FastAPIBuilder:
 
             openapi_schema = get_openapi(
                 title=project_name,
-                version=project_version,
+                version=app.version,
                 openapi_version="3.1.0",
                 description=project_description,
                 routes=app.routes,

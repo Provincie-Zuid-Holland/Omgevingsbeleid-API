@@ -1,5 +1,35 @@
 [project]
+name = "omgevingsbeleid"
+dynamic = ["version"]
 requires-python = ">=3.13"
+dependencies = [
+    "aiosqlite>=0.22.1",
+    "alembic>=1.20.1",
+    "azure-monitor-opentelemetry>=1.8.12",
+    "beautifulsoup4>=4.15.0",
+    "click>=8.5.1",
+    "dependency-injector>=4.49.1",
+    "dso",
+    "fastapi>=0.166.0",
+    "geoalchemy2>=0.21.0",
+    "httpx2>=2.18.1",
+    "jinja2>=3.1.6",
+    "lxml>=6.2.1",
+    "pikepdf>=10.18.4",
+    "pillow>=13.0.0",
+    "psycopg[binary,pool]>=3.3.10",
+    "pwdlib[argon2,bcrypt]>=0.4.2",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pyjwt>=2.15.1",
+    "python-multipart>=0.0.34",
+    "python-slugify>=9.2.1",
+    "pyyaml>=6.0.4",
+    "shapely>=2.2.0",
+    "sqlalchemy[asyncio]>=2.1.10",
+    "uvicorn[standard]>=0.56.0",
+    "validators>=0.36.0",
+]
 
 [tool.ruff]
 line-length = 120
@@ -21,6 +51,7 @@ ignore = [
 norecursedirs = "*venv* *.venv* *.pytest_cache* .hidden"
 testpaths = "tests"
 python_files = "*_test.py"
+anyio_mode = "auto"
 
 env = [
     "D:SQLALCHEMY_DATABASE_URI=sqlite:///:memory:",
@@ -30,10 +61,36 @@ env = [
     "D:SECRET_KEY=secret-key-which-is-at-least-32-bytes-long",
 ]
 
-filterwarnings = [
-    "ignore::DeprecationWarning:starlette.testclient",
-]
-
 [tool.coverage.run]
 source = ["app"]
 relative_files = true
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+    "anyio>=4.16.0",
+    "coverage>=7.18.0",
+    "debugpy>=1.8.22",
+    "freezegun>=1.5.5",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-env>=1.9.1",
+    "ruff>=0.17.6",
+]
+
+[tool.hatch.version]
+source = "vcs"
+fallback-version = "0.0.0"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.uv]
+cache-keys = [{ file = "pyproject.toml" }, { git = { commit = false, tags = true } }]
+package = false
+
+[tool.uv.sources]
+dso = { git = "https://github.com/Provincie-Zuid-Holland/Omgevingsbeleid-DSO.git", tag = "v0.17.0" }
