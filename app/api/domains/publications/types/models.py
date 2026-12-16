@@ -357,6 +357,7 @@ class PublicationActPackageReportShort(BaseModel):
     report_status: str
     filename: str
     main_outcome: str
+    report_summary: list[str] | None = None
 
     created_date: datetime
 

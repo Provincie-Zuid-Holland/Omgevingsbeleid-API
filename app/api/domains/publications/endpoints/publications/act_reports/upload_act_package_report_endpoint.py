@@ -4,7 +4,6 @@ from typing import Annotated
 
 from dependency_injector.wiring import Provide, inject
 from fastapi import Depends, File, HTTPException, UploadFile, status
-from lxml import etree
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -12,12 +11,14 @@ from app.api.api_container import ApiContainer
 from app.api.dependencies import depends_db_session
 from app.api.domains.publications.dependencies import depends_publication_act_package
 from app.api.domains.publications.repositories.publication_act_report_repository import PublicationActReportRepository
+from app.api.domains.publications.services.act_package.report import ActPackageReportParser
 from app.api.domains.publications.types.enums import (
     PackageType,
     ProcedureType,
     PublicationVersionStatus,
     ReportStatusType,
 )
+from app.api.domains.publications.types.lvbb_report import LvbbReport
 from app.api.domains.users.dependencies import depends_current_user_with_permission_curried
 from app.api.permissions import Permissions
 from app.api.utils.pagination import PaginatedQueryResult
@@ -44,10 +45,12 @@ class FileParser:
     def __init__(
         self,
         act_package: PublicationActPackageTable,
+        act_package_report_parser: ActPackageReportParser,
         created_by_id: uuid.UUID,
         timepoint: datetime,
     ):
         self._act_package: PublicationActPackageTable = act_package
+        self._act_package_report_parser: ActPackageReportParser = act_package_report_parser
         self._created_by_id: uuid.UUID = created_by_id
         self._timepoint: datetime = timepoint
         self._namespaces: dict[str, str] = {
@@ -69,23 +72,15 @@ class FileParser:
 
     def _parse_report_xml(self, content: bytes, filename: str) -> PublicationActPackageReportTable:
         try:
-            root = etree.fromstring(content, None)
+            report: LvbbReport = self._act_package_report_parser.parse(content.decode("utf-8"))
 
-            # We require these to exists, so we fetch them unsafely. If they do not exists, then the format is wrong and the file should fail
-            main_outcome = root.xpath("//lvbb:uitkomst/text()", namespaces=self._namespaces)[0]
-            sub_delivery_id = root.xpath("//lvbb:verslag/lvbb:idLevering/text()", namespaces=self._namespaces)[0]
-
-            maybe_sub_progress: str = self._xml_get(root, "//lvbb:verslag/lvbb:voortgang/text()")
-            maybe_sub_outcome: str = self._xml_get(root, "//lvbb:verslag/lvbb:uitkomst/text()")
-
-            # This code is used by LVBB to indicate that the publication was a success
-            is_published = root.xpath("//stop:code[text()='DL-0005']", namespaces=self._namespaces)
-            if is_published:
-                maybe_sub_outcome = maybe_sub_outcome or "Received code DL-0005"
-
-            report_status = ReportStatusType.FAILED
-            if main_outcome == "succes":
+            report_status: ReportStatusType = ReportStatusType.FAILED
+            if report.uitkomst == "succes":
                 report_status = ReportStatusType.VALID
+
+            maybe_sub_outcome: str = report.verslag.uitkomst or ""
+            if report.verslag.has_code("DL-0005"):
+                maybe_sub_outcome = maybe_sub_outcome or "Received code DL-0005"
 
             report_table = PublicationActPackageReportTable(
                 id=uuid.uuid4(),
@@ -93,9 +88,9 @@ class FileParser:
                 report_status=report_status,
                 filename=filename,
                 source_document=content.decode("utf-8"),
-                main_outcome=main_outcome,
-                sub_delivery_id=sub_delivery_id,
-                sub_progress=maybe_sub_progress or "",
+                main_outcome=report.uitkomst,
+                sub_delivery_id=report.verslag.id_levering,
+                sub_progress=report.verslag.voortgang or "",
                 sub_outcome=maybe_sub_outcome or "",
                 created_date=self._timepoint,
                 created_by_id=self._created_by_id,
@@ -104,18 +99,13 @@ class FileParser:
         except Exception:
             raise HTTPException(status.HTTP_400_BAD_REQUEST, f"Invalid file uploaded for filename: {filename}")
 
-    def _xml_get(self, root, path: str, index: int = 0, default=""):
-        matches = root.xpath(path, namespaces=self._namespaces)
-        if index >= len(matches):
-            return default
-        return matches[index]
-
 
 class EndpointHandler:
     def __init__(
         self,
         session: AsyncSession,
         report_repository: PublicationActReportRepository,
+        act_package_report_parser: ActPackageReportParser,
         user: UsersTable,
         uploaded_files: list[UploadFile],
         act_package: PublicationActPackageTable,
@@ -129,6 +119,7 @@ class EndpointHandler:
         self._starting_status: ReportStatusType = ReportStatusType(self._act_package.report_status)
         self._file_parser: FileParser = FileParser(
             act_package=act_package,
+            act_package_report_parser=act_package_report_parser,
             created_by_id=user.id,
             timepoint=self._timepoint,
         )
@@ -248,7 +239,7 @@ class EndpointHandler:
         environment: PublicationEnvironmentTable = self._act_package.publication_version.publication.environment
         new_state: PublicationEnvironmentStateTable = self._act_package.created_environment_state
 
-        # On success we have to:
+        # On success, we have to:
         # - Activate the new state
         # - Push the new state
         # - Unlock the environment
@@ -290,12 +281,16 @@ async def post_upload_act_package_report_endpoint(
             Provide[ApiContainer.publication.act_report_repository],
         ),
     ],
+    act_package_report_parser: Annotated[
+        ActPackageReportParser, Depends(Provide[ApiContainer.publication.act_package_report_parser])
+    ],
     session: Annotated[AsyncSession, Depends(depends_db_session)],
     uploaded_files: Annotated[list[UploadFile], File(...)],
 ) -> UploadPackageReportResponse:
     handler: EndpointHandler = EndpointHandler(
         session,
         report_repository,
+        act_package_report_parser,
         user,
         uploaded_files,
         act_package,
