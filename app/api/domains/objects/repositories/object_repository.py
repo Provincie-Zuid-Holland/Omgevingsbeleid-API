@@ -175,7 +175,16 @@ class ObjectRepository(BaseRepository):
 
         subq = subq.subquery()
         aliased_objects = aliased(ObjectsTable, subq)
-        stmt = select(aliased_objects).filter(subq.c._RowNumber == 1)
+        stmt = (
+            select(aliased_objects)
+            .filter(subq.c._RowNumber == 1)
+            .filter(
+                or_(
+                    subq.c.End_Validity > datetime.now(UTC),
+                    subq.c.End_Validity.is_(None),
+                )
+            )
+        )
 
         return self.fetch_paginated(
             session=session,
