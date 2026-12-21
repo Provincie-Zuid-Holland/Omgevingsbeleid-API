@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tests.conftest import Context
-from tests.fixtures.internal.spec.objects import BeleidsdoelSpec, MaatregelSpec
+from tests.fixtures.internal.spec.objects import BeleidsdoelSpec, GebiedSpec, MaatregelSpec
 from tests.fixtures.internal.spec.user_spec import UserSpec
 from tests.fixtures.internal.types import Ref
 
@@ -14,8 +14,8 @@ def test_lists_latest_valid_version_per_lineage(client: TestClient):
     assert response.status_code == 200, response.text
 
     body = response.json()
-    assert body["total"] == 21
-    assert len(body["results"]) == 20
+    assert body["total"] == 19
+    assert len(body["results"]) == 19
 
     first = body["results"][0]
     assert set(first.keys()) == {"Object_Type", "ObjectStatics", "Model"}
@@ -24,7 +24,7 @@ def test_lists_latest_valid_version_per_lineage(client: TestClient):
 @pytest.mark.parametrize(
     "object_types, expected_total",
     [
-        pytest.param(["maatregel"], 6, id="maatregel"),
+        pytest.param(["maatregel"], 5, id="maatregel"),
         pytest.param(["beleidsdoel"], 3, id="beleidsdoel"),
         pytest.param(["beleidsdoel", "beleidskeuze"], 7, id="beleidsdoel+beleidskeuze"),
     ],
@@ -44,13 +44,13 @@ def test_unknown_object_type_returns_400(client: TestClient):
 
 def test_pagination_limits_results_but_not_total(client: TestClient):
     body = client.get("/objects/valid?limit=5&offset=0").json()
-    assert body["total"] == 21
+    assert body["total"] == 19
     assert body["limit"] == 5
     assert len(body["results"]) == 5
 
-    last_page = client.get("/objects/valid?limit=5&offset=20").json()
-    assert last_page["offset"] == 20
-    assert len(last_page["results"]) == 1
+    last_page = client.get("/objects/valid?limit=5&offset=15").json()
+    assert last_page["offset"] == 15
+    assert len(last_page["results"]) == 4
 
 
 @pytest.mark.parametrize(
@@ -74,11 +74,17 @@ def test_future_validity_version_is_skipped(client: TestClient, ctx: Context):
     assert bd3["Model"]["UUID"] == str(expected.UUID)
 
 
-def test_past_end_validity_is_still_returned(client: TestClient, ctx: Context):
-    expected = ctx.f.find(Ref(MaatregelSpec, "maatregel_6_past_end_validity")).spec
-    body = client.get("/objects/valid?object_types=maatregel").json()
-    m6 = next(r for r in body["results"] if r["Model"]["Object_ID"] == 6)
-    assert m6["Model"]["UUID"] == str(expected.UUID)
+@pytest.mark.parametrize(
+    "object_type, expired_ref",
+    [
+        pytest.param("maatregel", Ref(MaatregelSpec, "maatregel_6_past_end_validity"), id="maatregel-6"),
+        pytest.param("gebied", Ref(GebiedSpec, "gebied_4_past_end_validity"), id="gebied-4"),
+    ],
+)
+def test_past_end_validity_is_excluded(client: TestClient, ctx: Context, object_type: str, expired_ref: Ref):
+    expired_uuid: uuid.UUID = ctx.f.primary_key_uuid(expired_ref)
+    body = client.get(f"/objects/valid?object_types={object_type}").json()
+    assert str(expired_uuid) not in {r["Model"]["UUID"] for r in body["results"]}
 
 
 def test_owner_uuid_filters_across_static_owner_columns(client: TestClient, ctx: Context):
