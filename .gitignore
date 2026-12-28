@@ -29,3 +29,4 @@ output-dso/*
 notes.md
 temp/
 tmp/
+.direnv/
