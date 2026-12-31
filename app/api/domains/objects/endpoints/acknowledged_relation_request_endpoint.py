@@ -1,13 +1,17 @@
 from datetime import UTC, datetime
 from typing import Annotated
 
+from dependency_injector.wiring import Provide, inject
 from fastapi import Depends, HTTPException, status
 from sqlalchemy import and_, func
 from sqlalchemy.orm import Session
 
+from app.api.api_container import ApiContainer
 from app.api.dependencies import depends_db_session
 from app.api.domains.users.dependencies import depends_current_user
 from app.api.endpoint import BaseEndpointContext
+from app.api.permissions import Permissions
+from app.api.services.permission_service import PermissionService
 from app.api.types import ResponseOK
 from app.core.tables.acknowledged_relations import AcknowledgedRelationsTable
 from app.core.tables.users import UsersTable
@@ -23,13 +27,17 @@ class AcknowledgedRelationRequestEndpointContext(BaseEndpointContext):
     allowed_object_types: list[str]
 
 
+@inject
 def get_acknowledged_relation_request_endpoint(
     lineage_id: int,
     object_in: RequestAcknowledgedRelation,
     user: Annotated[UsersTable, Depends(depends_current_user)],
     session: Annotated[Session, Depends(depends_db_session)],
+    permission_service: Annotated[PermissionService, Depends(Provide[ApiContainer.permission_service])],
     context: Annotated[AcknowledgedRelationRequestEndpointContext, Depends()],
 ) -> ResponseOK:
+    permission_service.guard_valid_user(Permissions.acknowledged_relations_can_request_relation, user)
+
     if object_in.Object_Type not in context.allowed_object_types:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid Object_Type")
 

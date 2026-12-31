@@ -11,6 +11,8 @@ from app.api.dependencies import depends_db_session
 from app.api.domains.objects.repositories.acknowledged_relations_repository import AcknowledgedRelationsRepository
 from app.api.domains.users.dependencies import depends_current_user
 from app.api.endpoint import BaseEndpointContext
+from app.api.permissions import Permissions
+from app.api.services.permission_service import PermissionService
 from app.api.types import ResponseOK
 from app.core.tables.acknowledged_relations import AcknowledgedRelationsTable
 from app.core.tables.users import UsersTable
@@ -42,8 +44,11 @@ def post_acknowledged_relation_edit_endpoint(
         AcknowledgedRelationsRepository, Depends(Provide[ApiContainer.acknowledged_relations_repository])
     ],
     session: Annotated[Session, Depends(depends_db_session)],
+    permission_service: Annotated[PermissionService, Depends(Provide[ApiContainer.permission_service])],
     context: Annotated[AcknowledgedRelationEditEndpointContext, Depends()],
 ) -> ResponseOK:
+    permission_service.guard_valid_user(Permissions.acknowledged_relations_can_edit_relation, user)
+
     object_code: str = f"{context.object_type}-{lineage_id}"
     timepoint: datetime = datetime.now(UTC)
 

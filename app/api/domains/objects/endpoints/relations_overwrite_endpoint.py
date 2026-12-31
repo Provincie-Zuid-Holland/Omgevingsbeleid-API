@@ -3,14 +3,18 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Annotated
 
+from dependency_injector.wiring import Provide, inject
 from fastapi import Depends, HTTPException, status
 from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
+from app.api.api_container import ApiContainer
 from app.api.dependencies import depends_db_session
 from app.api.domains.objects.types import WriteRelation
 from app.api.domains.users.dependencies import depends_current_user
 from app.api.endpoint import BaseEndpointContext
+from app.api.permissions import Permissions
+from app.api.services.permission_service import PermissionService
 from app.api.types import ResponseOK
 from app.core.tables.others import ChangeLogTable, RelationsTable
 from app.core.tables.users import UsersTable
@@ -120,13 +124,17 @@ class RelationsOverwriteEndpointContext(BaseEndpointContext):
     allowed_object_types_relations: list[str]
 
 
+@inject
 def post_relations_overwrite_endpoint(
     lineage_id: int,
     overwrite_list: list[WriteRelation],
     user: Annotated[UsersTable, Depends(depends_current_user)],
     session: Annotated[Session, Depends(depends_db_session)],
+    permission_service: Annotated[PermissionService, Depends(Provide[ApiContainer.permission_service])],
     context: Annotated[RelationsOverwriteEndpointContext, Depends()],
 ) -> ResponseOK:
+    permission_service.guard_valid_user(Permissions.relations_can_overwrite_relations, user)
+
     handler: EndpointHandler = EndpointHandler(
         session,
         user,

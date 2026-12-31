@@ -944,6 +944,11 @@ users_permissions:
     - publication_can_view_publication_environment
     # Statische Data
     - can_patch_object_static
+    # Relaties
+    - relations_can_overwrite_relations
+    # Erkende relaties
+    - acknowledged_relations_can_request_relation
+    - acknowledged_relations_can_edit_relation
     # Storage File
     - storage_file_can_upload_files
     # Object related files
@@ -1079,6 +1084,11 @@ users_permissions:
     - publication_can_view_publication_environment
     # Statische Data
     - can_patch_object_static
+    # Relaties
+    - relations_can_overwrite_relations
+    # Erkende relaties
+    - acknowledged_relations_can_request_relation
+    - acknowledged_relations_can_edit_relation
     # Storage File
     - storage_file_can_upload_files
     # Object related files
@@ -1168,6 +1178,11 @@ users_permissions:
     - publication_can_view_publication_environment
     # Statische Data
     - can_patch_object_static
+    # Relaties
+    - relations_can_overwrite_relations
+    # Erkende relaties
+    - acknowledged_relations_can_request_relation
+    - acknowledged_relations_can_edit_relation
     # Storage File
     - storage_file_can_upload_files
     # Object related files
