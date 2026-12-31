@@ -12,6 +12,13 @@ class Permissions(str, Enum):
     # Object Static
     can_patch_object_static = "can_patch_object_static"
 
+    # Relations
+    relations_can_overwrite_relations = "relations_can_overwrite_relations"
+
+    # Acknowledged Relations
+    acknowledged_relations_can_request_relation = "acknowledged_relations_can_request_relation"
+    acknowledged_relations_can_edit_relation = "acknowledged_relations_can_edit_relation"
+
     # Atemporal Object
     atemporal_can_create_object = "atemporal_can_create_object"
     atemporal_can_edit_object = "atemporal_can_edit_object"
